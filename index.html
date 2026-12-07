@@ -70,11 +70,11 @@ const days=Number($('analyticsRange')?.value||7),end=new Date();end.setHours(12,
 const keys=[];for(let i=days-1;i>=0;i--){let d=new Date(end);d.setDate(d.getDate()-i);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
 const meals=data.meals.filter(m=>keys.includes(m.date)),outside=meals.filter(m=>m.source==='Outside').length;
 const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
-const sleepValues=keys.map(sleepMinutesForDate),walkingTracked=keys.filter(k=>hasRoutine(data.days[k])).length,walkDays=keys.filter(k=>!!data.days[k]?.walking).length;
+const sleepValues=keys.map(sleepMinutesForDate);const walkingTrackedCount=keys.filter(k=>hasRoutine(data.days[k])).length;const walkDays=keys.filter(k=>!!data.days[k]?.walking).length;
 const moodCounts={Good:0,Average:0,Bad:0};keys.forEach(k=>{let m=data.days[k]?.mood;if(moodCounts[m]!==undefined)moodCounts[m]++});
 const wake=keys.map(k=>data.days[k]?.wake).filter(Boolean),beds=keys.map(k=>data.days[k]?.bed).filter(Boolean),sleeps=keys.map(k=>data.days[k]?.sleep).filter(Boolean);
 $('analyticsPeriod').textContent=keys[0]+' to '+keys[keys.length-1]+' · '+recorded.length+' days with activity recorded';
-const stats=[['Days recorded',recorded.length+' / '+days],['Food entries',meals.length],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—'],['Avg. sleep duration',averageDuration(sleepValues)],['Walking days',walkDays+' / '+walkingTracked],['Walking rate',walkingTracked?Math.round(walkDays/walkingTracked*100)+'%':'—'],['Avg. time to fall asleep',averageDuration(keys.map(sleepLatencyForDate))],['Avg. wake-up',avgTime(wake)],['Avg. bed time',avgTime(beds)],['Avg. sleep time',avgTime(sleeps)],['Good mood days',moodCounts.Good]];
+const stats=[['Days recorded',recorded.length+' / '+days],['Food entries',meals.length],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—'],['Avg. sleep duration',averageDuration(sleepValues)],['Walking days',walkDays+' / '+walkingTrackedCount],['Walking rate',walkingTrackedCount?Math.round(walkDays/walkingTrackedCount*100)+'%':'—'],['Avg. time to fall asleep',averageDuration(keys.map(sleepLatencyForDate))],['Avg. wake-up',avgTime(wake)],['Avg. bed time',avgTime(beds)],['Avg. sleep time',avgTime(sleeps)],['Good mood days',moodCounts.Good]];
 $('stats').innerHTML=stats.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
 const chartKeys=days===90?keys.filter((k,i)=>i%3===0||i===keys.length-1):keys;
 const chartValues=chartKeys.map(k=>({k,v:sleepMinutesForDate(k)})),maxSleep=Math.max(480,...chartValues.map(x=>x.v||0));
@@ -94,6 +94,6 @@ $('shareBackup').onclick=async()=>{let file=createBackupFile();if(navigator.shar
 $('restoreBtn').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),incoming=obj.data||obj;if(!incoming.days||!Array.isArray(incoming.meals))throw Error('Invalid backup');let merged={days:{...data.days,...incoming.days},meals:[...data.meals]};let ids=new Set(merged.meals.map(x=>x.id));for(let m of incoming.meals)if(!ids.has(m.id))merged.meals.push(m);data=merged;await save();await loadDay();renderDayView();$('notice').textContent='Backup restored. Existing entries were retained and new entries added.'}catch(err){alert('Could not restore: '+err.message)}e.target.value=''};
 $('erase').onclick=async()=>{if(confirm('Permanently delete all tracker data from this device?')){data={days:{},meals:[]};await save();await loadDay();renderDayView();insights()}};
-(async()=>{try{db=await openDB();data=await getState();await loadDay();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){alert('Local database could not be opened: '+e.message)}})();
+(async()=>{try{db=await openDB();data=await getState();await loadDay();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){alert('Local database could not be opened: '+e.message)}})();
 </script>
 </body></html>
