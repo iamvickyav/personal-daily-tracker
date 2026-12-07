@@ -70,7 +70,7 @@ const days=Number($('analyticsRange')?.value||7),end=new Date();end.setHours(12,
 const keys=[];for(let i=days-1;i>=0;i--){let d=new Date(end);d.setDate(d.getDate()-i);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
 const meals=data.meals.filter(m=>keys.includes(m.date)),outside=meals.filter(m=>m.source==='Outside').length;
 const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
-const sleepValues=keys.map(sleepMinutesForDate),walkDays=keys.filter(k=>!!data.days[k]?.walking).length;
+const sleepValues=keys.map(sleepMinutesForDate),walkingTracked=keys.filter(k=>hasRoutine(data.days[k])).length,walkDays=keys.filter(k=>!!data.days[k]?.walking).length;
 const moodCounts={Good:0,Average:0,Bad:0};keys.forEach(k=>{let m=data.days[k]?.mood;if(moodCounts[m]!==undefined)moodCounts[m]++});
 const wake=keys.map(k=>data.days[k]?.wake).filter(Boolean),beds=keys.map(k=>data.days[k]?.bed).filter(Boolean),sleeps=keys.map(k=>data.days[k]?.sleep).filter(Boolean);
 $('analyticsPeriod').textContent=keys[0]+' to '+keys[keys.length-1]+' · '+recorded.length+' days with activity recorded';
