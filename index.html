@@ -82,6 +82,7 @@
 
 
 </main>
+<div id="quickAddMenu" class="quick-add-menu hidden" role="menu"><button type="button" data-quick-action="meal">🍽️ Food or drink</button><button type="button" data-quick-action="mood">☺ Mood</button><button type="button" data-quick-action="activity">↗ Daily activity</button></div><button id="quickAddFab" class="quick-add-fab" type="button" aria-label="Quick add" aria-expanded="false">+</button>
 <script>
 const $=id=>document.getElementById(id), DB='FoodRoutineDB', STORE='state';let db;
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
@@ -183,6 +184,5 @@ $('restoreBtn').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),incoming=obj.data||obj;if(!incoming.days||!Array.isArray(incoming.meals))throw Error('Invalid backup');let merged={days:{...data.days,...incoming.days},meals:[...data.meals]};let ids=new Set(merged.meals.map(x=>x.id));for(let m of incoming.meals)if(!ids.has(m.id))merged.meals.push(m);data=merged;await save();await loadDay();renderDayView();$('notice').textContent='Backup restored. Existing entries were retained and new entries added.'}catch(err){alert('Could not restore: '+err.message)}e.target.value=''};
 $('erase').onclick=async()=>{if(confirm('Permanently delete all tracker data from this device?')){data={days:{},meals:[]};await save();await loadDay();renderDayView();insights()}};
 (async()=>{try{db=await openDB();data=await getState();let healthChanged=false;for(const meal of data.meals){if(!['healthy','unhealthy','neutral'].includes(meal.healthStatus)){meal.healthStatus=meal.unhealthy===true?'unhealthy':'neutral';healthChanged=true;}}if(migrateSleepToWakeDate()||healthChanged)await save();await loadDay();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){alert('Local database could not be opened: '+e.message)}})();
-<div id="quickAddMenu" class="quick-add-menu hidden" role="menu"><button type="button" data-quick-action="meal">🍽️ Food or drink</button><button type="button" data-quick-action="mood">☺ Mood</button><button type="button" data-quick-action="activity">↗ Daily activity</button></div><button id="quickAddFab" class="quick-add-fab" type="button" aria-label="Quick add" aria-expanded="false">+</button>
 </script>
 </body></html>
