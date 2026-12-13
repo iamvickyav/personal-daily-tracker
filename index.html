@@ -26,9 +26,35 @@
 .page-heading h2{font-size:25px;line-height:1.2}
 }
 </style>
+
+<style id="v124-mobile-bottom-navigation">
+@media(max-width:900px){
+  .tabs{
+    position:fixed;inset:auto 0 0;width:100%;height:calc(68px + env(safe-area-inset-bottom));
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;
+    border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+    background:rgba(251,250,246,.97);backdrop-filter:blur(16px);
+    box-shadow:0 -5px 24px rgba(28,43,67,.08);
+  }
+  .tabs:before{display:none}
+  .tabs .tab{
+    min-width:0;width:100%;padding:6px 3px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;border-radius:12px;
+    white-space:normal;text-align:center;font-size:11px;line-height:1.1;font-weight:650;
+  }
+  .tabs .tab:before{width:auto;font-size:20px;line-height:1.1}
+  .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:520px){
+  .tabs{height:calc(66px + env(safe-area-inset-bottom));padding-top:6px}
+  .tabs .tab{font-size:10px}
+}
+</style>
+
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p>A little progress, every day.</p></div><span class="app-version">v1.23</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p>A little progress, every day.</p></div><span class="app-version">v1.24</span></header>
 <main class="wrap">
 <nav class="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="log">Daily log</button><button class="tab" data-tab="insights">Insights</button><button class="tab" data-tab="settings">Settings</button></nav>
 <section id="overview"><div class="page-heading"><div><h2 id="greeting">Good evening 👋</h2><p id="overviewDate">Your day, at a glance.</p></div><input class="date-pill" type="date" id="overviewDatePicker" aria-label="Dashboard date"></div><div class="stats overview-cards" id="overviewCards"></div><div class="overview-grid"><div class="panel"><div class="row"><h2>Today at a glance</h2><span class="muted" id="overviewEntryCount"></span></div><div id="overviewTimeline" class="day-events"></div></div><div><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly-bars"></div></div><div class="panel" style="margin-top:16px"><h2>Food balance</h2><div id="overviewFood" class="stats"></div></div></div></div><div class="panel" style="margin-top:16px"><h2>Quick add</h2><div class="quick-actions"><button data-quick-action="meal">＋ Add meal</button><button data-quick-action="mood">☺ Log mood</button><button data-quick-action="walk">↗ Record walk</button></div></div></section><section id="log" class="hidden">
