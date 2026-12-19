@@ -18,7 +18,7 @@ Example: sleep at 11:00 PM on 18 Dec and wake at 6:00 AM on 19 Dec = 7 hours, at
 - Below-7h and below-6h counts use strict less-than comparisons.
 - Shortest night is the minimum valid duration in the selected range.
 - Earliest/latest sleep start are the earliest/latest clock times among valid nights.
-- The selected Insights range is 7, 30 or 90 calendar dates and includes today. The daily breakdown shows each date's first Breakfast and last Snack/Dinner.
+- The selected Insights range is 7, 30 or 90 completed calendar dates, ending yesterday. The daily breakdown shows each date's first Breakfast and last Snack/Dinner.
 
 Example: 6h, 7h and 8h = 7h average; one night below 7h and none below 6h.
 
@@ -58,14 +58,14 @@ Goals are stored in the app's existing data record and therefore travel with a n
 - Last meal time (default 10:00 PM)
 - Sleep duration (default 7 hours)
 
-The home page recommendations use the seven calendar dates immediately before today. Today's incomplete records are excluded from the baseline. Today's incomplete records are not included in the baseline. Recommendations refresh when the home page renders and after goals are saved.
+The home page recommendations use the seven completed calendar dates immediately before the selected date. The selected date itself is excluded from the baseline. Changing the dashboard date recalculates the baseline and shows actual records for that selected date. Insights date ranges also end on the most recent completed date (yesterday), so the Insights 7-day meal averages and the home-page 7-day averages use the same seven dates when the dashboard is set to today.
 
 ### First and last meal recovery calculation
 The goal is to make the **next rolling seven-day average** meet or move toward the configured time goal.
 
 The seven-day average is calculated from available daily first/last times in the previous seven calendar dates. Dates without a qualifying timed entry are excluded. First meal means the earliest entry typed **Breakfast** on that date; it does not mean the earliest food or drink of any type. If a date has no timed Breakfast entry, that date is excluded from the first-meal average. Last meal means the latest timed entry categorised as Snack or Dinner; Drinks and other types are excluded.
 
-Today's recommendation uses a gradual 30-minute adjustment rather than trying to erase the full six-day deviation in one day:
+The suggested target for the selected date uses a gradual 30-minute adjustment rather than trying to erase the full seven-day deviation in one day. The Today line shows the actual first Breakfast / last Snack-or-Dinner time recorded on the selected date and its deviation from the configured goal. For sleep, it shows the previous calendar date's sleep time, the selected date's wake-up time, the calculated duration and its deviation from the sleep goal. If the required actual records are incomplete, the actual value is shown as Not recorded.
 
 - If the seven-day average is later than the configured goal, recommend 30 minutes earlier, but never earlier than the goal.
 - If the average is already at or earlier than the goal, maintain that average rather than pushing the time later.
