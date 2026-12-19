@@ -173,11 +173,31 @@ function insights(){
  for(let i=days-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);keys.push(dateKey(d))}
  const keySet=new Set(keys),meals=data.meals.filter(m=>keySet.has(m.date)),outside=meals.filter(m=>m.source==='Outside').length;
  const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
- const sleepValues=keys.map(sleepMinutesForWakeDate),wake=keys.map(k=>data.days[k]?.wake).filter(Boolean);
- const beds=keys.map(k=>data.days[k]?.bed).filter(Boolean),sleeps=keys.map(k=>selectedSleep(k)?.time).filter(Boolean);
+ const sleepValues=keys.map(sleepMinutesForWakeDate);
+ const completedNights=keys.map(wakeDate=>{
+  const duration=sleepMinutesForWakeDate(wakeDate);
+  if(duration==null)return null;
+  const sleep=sleepRecordForWakeDate(wakeDate);
+  const sleepMinute=minutesOf(sleep?.time);
+  if(!sleep||sleepMinute==null)return null;
+  return {wakeDate,sleepDate:previousDateKey(wakeDate),duration,sleepTime:sleep.time,sleepMinute};
+ }).filter(Boolean);
+ const wake=keys.map(k=>data.days[k]?.wake).filter(Boolean);
  const moodCounts={Good:0,Average:0,Bad:0};keys.forEach(k=>{const m=data.days[k]?.mood;if(moodCounts[m]!==undefined)moodCounts[m]++});
  $('analyticsPeriod').textContent=keys[0]+' to '+keys[keys.length-1]+' · '+recorded.length+' days with activity recorded';
- $('sleepStats').innerHTML=cardGrid([['Avg. sleep duration',averageDuration(sleepValues)],['Time to fall asleep',averageDuration(keys.map(sleepLatencyForWakeDate))],['Avg. wake-up',avgTime(wake)],['Avg. bed time',avgTime(beds)],['Avg. sleep time',avgTime(sleeps)]]);
+ const shortest=completedNights.reduce((best,night)=>!best||night.duration<best.duration?night:best,null);
+ const earliest=completedNights.reduce((best,night)=>!best||night.sleepMinute<best.sleepMinute?night:best,null);
+ const latest=completedNights.reduce((best,night)=>!best||night.sleepMinute>best.sleepMinute?night:best,null);
+ const dateLabel=key=>new Date(key+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'});
+ const timeWithDate=night=>night?fmt(night.sleepTime)+' · '+dateLabel(night.sleepDate):'—';
+ $('sleepStats').innerHTML=cardGrid([
+  ['Average sleep duration',completedNights.length?averageDuration(completedNights.map(n=>n.duration))+' · '+completedNights.length+' nights':'—'],
+  ['Recorded nights below 7 hours',completedNights.filter(n=>n.duration<420).length+' / '+completedNights.length],
+  ['Recorded nights below 6 hours',completedNights.filter(n=>n.duration<360).length+' / '+completedNights.length],
+  ['Shortest calculated night',shortest?durationLabel(shortest.duration)+' · '+dateLabel(shortest.sleepDate):'—'],
+  ['Earliest sleep start',timeWithDate(earliest)],
+  ['Latest sleep start',timeWithDate(latest)]
+ ]);
  const healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
  $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—'],['Outside entries',outside],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—']]);
  const activities=[['walking','Walking'],['playing','Playing'],['kidOutdoorVisit','Kid outdoor visit'],['kidSunExposure','Kid sun exposure']];
