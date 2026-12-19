@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.4</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.5</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -306,8 +306,10 @@ function insights(){
   return intake&&intake.sinceSleep!=null?{wakeDate,intake}:null;
  }).filter(Boolean);
  const firstIntakes=firstIntakeSessions.map(session=>session.intake.minute);
- const bestFirstSession=firstIntakeSessions.reduce((best,session)=>!best||session.intake.sinceSleep>best.intake.sinceSleep?session:best,null);
- const worstFirstSession=firstIntakeSessions.reduce((worst,session)=>!worst||session.intake.sinceSleep<worst.intake.sinceSleep?session:worst,null);
+ const firstMealGoalMinute=minutesOf(goals().firstMeal);
+ const firstIntakeOffsets=firstIntakes.map(minute=>({minute,offset:((minute-firstMealGoalMinute+720)%1440)-720}));
+ const bestFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((best,item)=>item.offset<best.offset?item:best,null).minute:null;
+ const worstFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((worst,item)=>item.offset>worst.offset?item:worst,null).minute:null;
  const lastMealSessions=keys.map(wakeDate=>({wakeDate,intakes:intakesBeforeSleepForWakeDate(wakeDate)})).filter(session=>session.intakes.length);
  const lastIntakes=lastMealSessions.map(session=>session.intakes[session.intakes.length-1].minute);
  const lastMealGoalMinute=minutesOf(goals().lastMeal);
@@ -320,8 +322,8 @@ function insights(){
  const intakeGapLabel=intake=>intake?fmt(String(Math.floor(intake.minute/60)).padStart(2,'0')+':'+String(intake.minute%60).padStart(2,'0')):'—';
  $('mealTimingStats').innerHTML=cardGrid([
   ['Avg First Intake',avgClock(firstIntakes)],
-  ['Best First Intake',bestFirstSession?intakeGapLabel(bestFirstSession.intake):'—'],
-  ['Worst First Intake',worstFirstSession?intakeGapLabel(worstFirstSession.intake):'—'],
+  ['Best First Intake',bestFirstIntake==null?'—':intakeGapLabel({minute:bestFirstIntake})],
+  ['Worst First Intake',worstFirstIntake==null?'—':intakeGapLabel({minute:worstFirstIntake})],
   ['Avg Last Intake',avgClock(lastIntakes)],
   ['Avg Last Meal Gap',averageDuration(lastMealSessions.map(session=>session.intakes[session.intakes.length-1].gap))],
   ['Best Last Intake',bestLastIntake==null?'—':intakeGapLabel({minute:bestLastIntake})],
