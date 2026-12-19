@@ -36,7 +36,7 @@
 <section id="insights" class="hidden">
  <div class="panel"><div class="row"><h2>Analytics dashboard</h2><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p>
   <div class="section"><h2>Sleep</h2><div class="stats" id="sleepStats"></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div>
-  <div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div><h2 style="margin-top:16px">Food source</h2><div id="foodChart"></div></div>
+  <div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div><h2 style="margin-top:16px">Food source</h2><div id="foodChart"></div><h2 style="margin-top:16px">Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">Timing metrics use recorded food and drink entries only. Missing entries are not assumed to mean you did not eat.</p></div>
   <div class="section"><h2>Activities & child exposure</h2><div class="stats" id="activityStats"></div><h2 style="margin-top:16px">Walking consistency</h2><div id="walkingChart" class="day-grid"></div><p class="footer-note">Green = walking done; grey = routine recorded without walking; light = no routine record.</p></div>
   <div class="section"><h2>Mood</h2><div class="stats" id="moodStats"></div><h2 style="margin-top:16px">Mood distribution</h2><div id="moodChart"></div></div>
   <div class="section"><h2>Daily breakdown</h2><div id="summary" class="table-scroll"></div></div>
@@ -200,6 +200,23 @@ function insights(){
  ]);
  const healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
  $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—'],['Outside entries',outside],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—']]);
+ const timedMeals=meals.map(m=>({...m,minute:minutesOf(m.time)})).filter(m=>m.minute!=null);
+ const dailyMealTimes=keys.map(k=>timedMeals.filter(m=>m.date===k).sort((a,b)=>a.minute-b.minute)).filter(a=>a.length>0);
+ const firstTimes=dailyMealTimes.map(a=>a[0].minute);
+ const lastTimes=dailyMealTimes.map(a=>a[a.length-1].minute);
+ const spans=dailyMealTimes.filter(a=>a.length>=2).map(a=>a[a.length-1].minute-a[0].minute);
+ const avgClock=values=>values.length?fmt(String(Math.floor(values.reduce((a,b)=>a+b,0)/values.length/60)).padStart(2,'0')+':'+String(Math.round(values.reduce((a,b)=>a+b,0)/values.length)%60).padStart(2,'0')):'—';
+ const lateMeals=timedMeals.filter(m=>m.minute>=21*60).length;
+ const veryLateMeals=timedMeals.filter(m=>m.minute>=22*60).length;
+ const latestMeal=timedMeals.reduce((best,m)=>!best||m.minute>best.minute?m:best,null);
+ $('mealTimingStats').innerHTML=cardGrid([
+  ['Average first intake',avgClock(firstTimes)],
+  ['Average last intake',avgClock(lastTimes)],
+  ['Average eating window',spans.length?durationLabel(Math.round(spans.reduce((a,b)=>a+b,0)/spans.length))+' · '+spans.length+' days':'—'],
+  ['Entries at/after 9 PM',lateMeals+' / '+timedMeals.length],
+  ['Entries at/after 10 PM',veryLateMeals+' / '+timedMeals.length],
+  ['Latest recorded intake',latestMeal?fmt(latestMeal.time)+' · '+dateLabel(latestMeal.date):'—']
+ ]);
  const activities=[['walking','Walking'],['playing','Playing'],['kidOutdoorVisit','Kid outdoor visit'],['kidSunExposure','Kid sun exposure']];
  $('activityStats').innerHTML=cardGrid([...activities.map(([k,n])=>[n,keys.filter(d=>activityDone(data.days[d],k)).length+' / '+days]),['Days with routine recorded',keys.filter(k=>hasRoutine(data.days[k])).length+' / '+days]]);
  const moodTotal=Object.values(moodCounts).reduce((a,b)=>a+b,0);
