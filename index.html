@@ -14,7 +14,7 @@
 \n/* Restored the original collapsible Daily Log section treatment. */\n.collapsible{padding:0;overflow:hidden}.collapsible>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 20px}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary h2{margin:0}.collapsible>summary:after{content:"⌄";font-size:20px;color:var(--muted)}.collapsible:not([open])>summary:after{content:"›"}.section-body{padding:0 20px 20px}\n@media(max-width:520px){.section-body{padding:0 14px 15px}.collapsible>summary{padding:16px 14px}}\n</style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.4</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.5</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -183,9 +183,9 @@ function renderRecommendations(){
  const rf=gradualTarget(avg(first),gf),rl=gradualTarget(avg(last),gl);
  const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===7?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=Math.max(gs,Math.min(540,raw));
  const actualMeals=mealTimesForDate(selected),actualSleep=sleepMinutesForWakeDate(selected),sleepEntry=sleepRecordForWakeDate(selected),wake=data.days[selected]?.wake;
- const deviation=(value,goal)=>{if(value==null)return 'Not recorded';const d=value-goal;if(d===0)return 'On goal';const amount=durationLabel(Math.abs(d));return amount+(d>0?' later than goal':' earlier than goal')};
- const sleepDeviation=(value,goal)=>{if(value==null)return 'Not recorded';const d=value-goal;if(d===0)return 'On goal';return durationLabel(Math.abs(d))+(d>0?' above goal':' below goal')};
- const sleepActual=actualSleep==null?'Not recorded':fmt(sleepEntry?.time)+' → '+fmt(wake)+' · '+durationLabel(actualSleep);
+ const deviation=(value,goal)=>{if(value==null)return '';const d=value-goal;if(d===0)return 'On goal';const amount=durationLabel(Math.abs(d));return amount+(d>0?' later than goal':' earlier than goal')};
+ const sleepDeviation=(value,goal)=>{if(value==null)return '';const d=value-goal;if(d===0)return 'On goal';return durationLabel(Math.abs(d))+(d>0?' above goal':' below goal')};
+ const sleepActual=actualSleep==null?'':fmt(sleepEntry?.time)+' → '+fmt(wake)+' · '+durationLabel(actualSleep);
  const bar=(v)=>'<div class="rec-track"><div class="rec-fill" style="width:'+v+'%"></div></div>';
  const card=(name,a,goalMinutes,goalLabel,target,isTime,actual,actualNote)=>{
   const hasAverage=a!=null,delta=hasAverage?(isTime?a-goalMinutes:goalMinutes-a):0,dev=isTime?Math.min(100,Math.round(Math.abs(delta)/120*100)):hasAverage?Math.max(0,Math.round(delta/goalMinutes*100)):0,progress=isTime?100-dev:hasAverage?Math.min(100,Math.round(a/goalMinutes*100)):0;
@@ -193,8 +193,8 @@ function renderRecommendations(){
   return '<article class="rec-card"><strong>'+name+'</strong><div class="rec-values"><div><small>7-day average</small><b>'+(hasAverage?(isTime?timeText(a):durationLabel(a)):'—')+'</b></div><div><small>Daily goal</small><b>'+goalLabel+'</b></div></div><div class="rec-progress-label"><span>'+(isTime?'Deviation':'Goal achieved')+'</span><b>'+(hasAverage?(isTime?dev+'%':progress+'%'):'—')+'</b></div>'+bar(hasAverage?(isTime?dev:progress):0)+'<p><strong>Today:</strong> '+actual+'</p><small class="muted">'+actualNote+'</small><p class="muted">'+note+'</p>'+(hasAverage?'<p><strong>Suggested target:</strong> '+(isTime?timeText(target):durationLabel(target))+'</p>':'')+'</article>';
  };
  $('recommendations').innerHTML=[
- card('First meal',avg(first),gf,timeText(gf),rf,true,actualMeals.first==null?'Not recorded':timeText(actualMeals.first),deviation(actualMeals.first,gf)),
- card('Last meal',avg(last),gl,timeText(gl),rl,true,actualMeals.last==null?'Not recorded':timeText(actualMeals.last),deviation(actualMeals.last,gl)),
+ card('First meal',avg(first),gf,timeText(gf),rf,true,actualMeals.first==null?'':timeText(actualMeals.first),deviation(actualMeals.first,gf)),
+ card('Last meal',avg(last),gl,timeText(gl),rl,true,actualMeals.last==null?'':timeText(actualMeals.last),deviation(actualMeals.last,gl)),
  card('Sleep duration',sa,gs,durationLabel(gs),rs,false,sleepActual,sleepDeviation(actualSleep,gs))
  ].join('');
  if(raw>540&&sa!=null)$('recommendations').querySelectorAll('.rec-card')[2].insertAdjacentHTML('beforeend','<p class="muted">Recovery target capped at 9 hours. Build consistency over several nights; do not repay the entire deficit at once.</p>');
