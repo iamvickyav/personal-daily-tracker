@@ -164,9 +164,9 @@ function renderOverviewTimeline(){
  add(d.wake,'Wake-up','Morning routine');add(d.bath,'Bath','Daily routine');
  add(d.bed,'Bed time',isBedNextDay(d)?'After midnight · next calendar date':'Today','routine',isBedNextDay(d)?1440:0);
  if(sleep)add(sleep.time,'Sleep time',sleep.nextDay?'After midnight · next calendar date':'Today','routine',sleep.nextDay?1440:0);
- data.meals.filter(m=>m.date===key).forEach(m=>events.push({time:m.time,sort:minutesOf(m.time)??0,label:m.food,detail:[m.type,m.source,m.notes].filter(Boolean).join(' · '),kind:m.source==='Outside'?'out':'meal'}));
+ data.meals.filter(m=>m.date===key).forEach(m=>events.push({id:m.id,time:m.time,sort:minutesOf(m.time)??0,label:m.food,detail:[m.type,m.source,m.notes].filter(Boolean).join(' · '),kind:m.source==='Outside'?'out':'meal'}));
  events.sort((a,b)=>a.sort-b.sort||a.label.localeCompare(b.label));
- $('overviewTimeline').innerHTML=events.length?events.map(e=>{const m=data.meals.find(x=>x.date===key&&x.food===e.label&&x.time===e.time),tag=m?'<span class="tag food-'+foodHealth(m)+'">'+foodHealth(m)+'</span>':'';return '<article class="event '+(e.kind==='routine'?'routine':e.kind==='out'?'out':'')+'"><span>'+(m?(m.type==='Drink'?'🥤':'🍽️'):'⏰')+'</span><time>'+fmt(e.time)+(e.sort>=1440?' (+1 day)':'')+'</time><div><strong>'+esc(e.label)+' '+tag+'</strong><small>'+esc(e.detail)+'</small></div></article>'}).join(''):'<p class="empty">Nothing recorded for today yet.</p>';
+ $('overviewTimeline').innerHTML=events.length?events.map(e=>{const m=e.id?data.meals.find(x=>x.id===e.id):null,tag=m?'<span class="tag food-'+foodHealth(m)+'">'+foodHealth(m)+'</span>':'';return '<article class="event '+(e.kind==='routine'?'routine':e.kind==='out'?'out':'')+'"><span>'+(m?(m.type==='Drink'?'🥤':'🍽️'):'⏰')+'</span><time>'+fmt(e.time)+(e.sort>=1440?' (+1 day)':'')+'</time><div><strong>'+esc(e.label)+' '+tag+'</strong><small>'+esc(e.detail)+'</small></div></article>'}).join(''):'<p class="empty">Nothing recorded for today yet.</p>';
 }
 function renderDayView(){
  const key=$('date').value,d=data.days[key]||{},sleep=selectedSleep(key),events=[];
