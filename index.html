@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.5</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.6</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -308,14 +308,14 @@ function insights(){
  const firstIntakes=firstIntakeSessions.map(session=>session.intake.minute);
  const firstMealGoalMinute=minutesOf(goals().firstMeal);
  const firstIntakeOffsets=firstIntakes.map(minute=>({minute,offset:((minute-firstMealGoalMinute+720)%1440)-720}));
- const bestFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((best,item)=>item.offset<best.offset?item:best,null).minute:null;
- const worstFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((worst,item)=>item.offset>worst.offset?item:worst,null).minute:null;
+ const bestFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((best,item)=>!best||item.offset<best.offset?item:best,null).minute:null;
+ const worstFirstIntake=firstIntakeOffsets.length?firstIntakeOffsets.reduce((worst,item)=>!worst||item.offset>worst.offset?item:worst,null).minute:null;
  const lastMealSessions=keys.map(wakeDate=>({wakeDate,intakes:intakesBeforeSleepForWakeDate(wakeDate)})).filter(session=>session.intakes.length);
  const lastIntakes=lastMealSessions.map(session=>session.intakes[session.intakes.length-1].minute);
  const lastMealGoalMinute=minutesOf(goals().lastMeal);
  const lastIntakeOffsets=lastIntakes.map(minute=>({minute,offset:((minute-lastMealGoalMinute+720)%1440)-720}));
- const bestLastIntake=lastIntakeOffsets.length?lastIntakeOffsets.reduce((best,item)=>item.offset<best.offset?item:best,null).minute:null;
- const worstLastIntake=lastIntakeOffsets.length?lastIntakeOffsets.reduce((worst,item)=>item.offset>worst.offset?item:worst,null).minute:null;
+ const bestLastIntake=lastIntakeOffsets.length?lastIntakeOffsets.reduce((best,item)=>!best||item.offset<best.offset?item:best,null).minute:null;
+ const worstLastIntake=lastIntakeOffsets.length?lastIntakeOffsets.reduce((worst,item)=>!worst||item.offset>worst.offset?item:worst,null).minute:null;
  const avgClock=values=>avgTime(values.map(n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')));
  const earliestTime=values=>values.length?Math.min(...values):null;
  const latestTime=values=>values.length?Math.max(...values):null;
