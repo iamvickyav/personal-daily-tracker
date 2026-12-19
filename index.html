@@ -14,12 +14,12 @@
 \n/* Restored the original collapsible Daily Log section treatment. */\n.collapsible{padding:0;overflow:hidden}.collapsible>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 20px}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary h2{margin:0}.collapsible>summary:after{content:"⌄";font-size:20px;color:var(--muted)}.collapsible:not([open])>summary:after{content:"›"}.section-body{padding:0 20px 20px}\n@media(max-width:520px){.section-body{padding:0 14px 15px}.collapsible>summary{padding:16px 14px}}\n</style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.1</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.2</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
  <div class="page-heading"><div><h2 id="greeting">Your day</h2><p id="overviewDate">A look at your day.</p></div><input class="date-pill" type="date" id="overviewDatePicker" aria-label="Dashboard date"></div>
- <div class="panel"><div class="row"><h2>Today’s recommendations</h2><span class="muted">Previous 6 days</span></div><div id="recommendations" class="recommendations"></div></div>
+ <div class="panel"><div class="row"><h2>Today’s recommendations</h2><span class="muted">Previous 7 days</span></div><div id="recommendations" class="recommendations"></div></div>
  <div class="stats" id="overviewCards"></div>
  <div class="overview-grid"><div class="panel"><div class="row"><h2>Day at a glance</h2><span class="muted" id="overviewEntryCount"></span></div><div id="overviewTimeline" class="timeline"></div></div><div><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly"></div></div><div class="panel" style="margin-top:15px"><h2>Food balance</h2><div id="overviewFood" class="stats"></div></div></div></div>
 </section>
@@ -175,19 +175,19 @@ function mealTimesForDate(k){
 }
 function timeText(n){return fmt(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'))}
 function renderRecommendations(){
- const g=goals(),end=today(),keys=Array.from({length:6},(_,i)=>shiftDate(end,-6+i));
+ const g=goals(),end=today(),keys=Array.from({length:7},(_,i)=>shiftDate(end,-7+i));
  const first=keys.map(k=>mealTimesForDate(k).first),last=keys.map(k=>mealTimesForDate(k).last),sleep=keys.map(sleepMinutesForWakeDate);
  const avg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
  const gf=minutesOf(g.firstMeal),gl=minutesOf(g.lastMeal),gs=Number(g.sleepMinutes)||420;
  const gradualTarget=(average,goal)=>average==null?goal:(average>goal?Math.max(goal,average-30):average);
  const rf=gradualTarget(avg(first),gf),rl=gradualTarget(avg(last),gl);
- const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=Math.max(gs,Math.min(540,raw));
+ const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===7?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=Math.max(gs,Math.min(540,raw));
  const bar=(v)=>'<div class="rec-track"><div class="rec-fill" style="width:'+v+'%"></div></div>';
  const card=(name,a,goalMinutes,goalLabel,target,isTime)=>{
   if(a==null)return '<article class="rec-card"><strong>'+name+'</strong><p>Not enough recorded data. Aim for '+goalLabel+'.</p></article>';
   const delta=isTime?a-goalMinutes:goalMinutes-a,dev=isTime?Math.min(100,Math.round(Math.abs(delta)/120*100)):Math.max(0,Math.round(delta/goalMinutes*100)),progress=isTime?100-dev:Math.min(100,Math.round(a/goalMinutes*100));
   const note=isTime?Math.abs(delta)+' minutes '+(delta>0?'later':'earlier')+' than goal':durationLabel(a)+' average against '+durationLabel(goalMinutes)+' goal';
-  return '<article class="rec-card"><strong>'+name+'</strong><div class="rec-values"><div><small>6-day average</small><b>'+(isTime?timeText(a):durationLabel(a))+'</b></div><div><small>Daily goal</small><b>'+goalLabel+'</b></div></div><div class="rec-progress-label"><span>'+(isTime?'Deviation':'Goal achieved')+'</span><b>'+(isTime?dev+'%':progress+'%')+'</b></div>'+bar(isTime?dev:progress)+'<p><strong>Today:</strong> '+(isTime?timeText(target):durationLabel(target))+'</p><small class="muted">'+note+'</small></article>';
+  return '<article class="rec-card"><strong>'+name+'</strong><div class="rec-values"><div><small>7-day average</small><b>'+(isTime?timeText(a):durationLabel(a))+'</b></div><div><small>Daily goal</small><b>'+goalLabel+'</b></div></div><div class="rec-progress-label"><span>'+(isTime?'Deviation':'Goal achieved')+'</span><b>'+(isTime?dev+'%':progress+'%')+'</b></div>'+bar(isTime?dev:progress)+'<p><strong>Today:</strong> '+(isTime?timeText(target):durationLabel(target))+'</p><small class="muted">'+note+'</small></article>';
  };
  $('recommendations').innerHTML=[
  card('First meal',avg(first),gf,timeText(gf),rf,true),
@@ -282,10 +282,10 @@ function insights(){
  const healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
  $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—'],['Outside entries',outside],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—']]);
  const timedMeals=meals.map(m=>({...m,minute:minutesOf(m.time)})).filter(m=>m.minute!=null);
- const dailyMealTimes=keys.map(k=>timedMeals.filter(m=>m.date===k).sort((a,b)=>a.minute-b.minute)).filter(a=>a.length>0);
- const firstTimes=dailyMealTimes.map(a=>a[0].minute);
- const lastTimes=dailyMealTimes.map(a=>a[a.length-1].minute);
- const spans=dailyMealTimes.filter(a=>a.length>=2).map(a=>a[a.length-1].minute-a[0].minute);
+ const dailyMealTimes=keys.map(k=>mealTimesForDate(k));
+ const firstTimes=dailyMealTimes.map(x=>x.first).filter(x=>x!=null);
+ const lastTimes=dailyMealTimes.map(x=>x.last).filter(x=>x!=null);
+ const spans=dailyMealTimes.filter(x=>x.first!=null&&x.last!=null).map(x=>x.last-x.first);
  const avgClock=values=>values.length?fmt(String(Math.floor(values.reduce((a,b)=>a+b,0)/values.length/60)).padStart(2,'0')+':'+String(Math.round(values.reduce((a,b)=>a+b,0)/values.length)%60).padStart(2,'0')):'—';
  const lateMeals=timedMeals.filter(m=>m.minute>=21*60).length;
  const veryLateMeals=timedMeals.filter(m=>m.minute>=22*60).length;
@@ -306,8 +306,8 @@ function insights(){
  $('walkingChart').innerHTML=keys.map(k=>'<div class="day-cell '+(activityDone(data.days[k],'walking')?'done':hasRoutine(data.days[k])?'tracked':'')+'" title="'+k+'">'+k.slice(8)+'</div>').join('');
  $('moodChart').innerHTML=moodTotal?Object.entries(moodCounts).map(([name,count])=>'<div class="metric-row"><span>'+name+'</span><div class="metric-track"><div class="metric-fill" style="width:'+(count/moodTotal*100)+'%"></div></div><strong>'+count+'</strong></div>').join(''):'<div class="empty">No mood entries in this period.</div>';
  $('foodChart').innerHTML=meals.length?'<div class="metric-row"><span>Home</span><div class="metric-track"><div class="metric-fill" style="width:'+((meals.length-outside)/meals.length*100)+'%"></div></div><strong>'+(meals.length-outside)+'</strong></div><div class="metric-row"><span>Outside</span><div class="metric-track"><div class="metric-fill" style="width:'+(outside/meals.length*100)+'%"></div></div><strong>'+outside+'</strong></div>':'<div class="empty">No food or drink entries in this period.</div>';
- const rows=keys.slice().reverse().map(k=>{const m=meals.filter(x=>x.date===k),last=m.slice().sort((a,b)=>(minutesOf(a.time)||0)-(minutesOf(b.time)||0)).at(-1),d=data.days[k]||{},sleep=selectedSleep(k);return '<tr><td>'+k+'</td><td>'+m.length+'</td><td>'+m.filter(x=>x.source==='Outside').length+'</td><td>'+fmt(d.wake)+'</td><td>'+fmt(d.bed)+(isBedNextDay(d)?' (+1)':'')+'</td><td>'+fmt(sleep?.time)+(sleep?.nextDay?' (+1)':'')+'</td><td>'+durationLabel(sleepMinutesForWakeDate(nextDateKey(k)))+'</td><td>'+(activityDone(d,'walking')?'Yes':'—')+'</td><td>'+esc(d.mood||'—')+'</td><td>'+fmt(last?.time)+'</td></tr>'}).join('');
- $('summary').innerHTML='<table><thead><tr><th>Date</th><th>Entries</th><th>Outside</th><th>Wake</th><th>Bed</th><th>Sleep</th><th>Next wake duration</th><th>Walk</th><th>Mood</th><th>Last intake</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footer-note">Bed and sleep are shown on their entry date. Sleep duration is calculated against the following date’s wake-up.</p>';
+ const rows=keys.slice().reverse().map(k=>{const m=meals.filter(x=>x.date===k),d=data.days[k]||{},sleep=selectedSleep(k),times=mealTimesForDate(k),first=times.first==null?null:String(Math.floor(times.first/60)).padStart(2,'0')+':'+String(times.first%60).padStart(2,'0'),last=times.last==null?null:String(Math.floor(times.last/60)).padStart(2,'0')+':'+String(times.last%60).padStart(2,'0');return '<tr><td>'+k+'</td><td>'+m.length+'</td><td>'+m.filter(x=>x.source==='Outside').length+'</td><td>'+fmt(d.wake)+'</td><td>'+fmt(d.bed)+(isBedNextDay(d)?' (+1)':'')+'</td><td>'+fmt(sleep?.time)+(sleep?.nextDay?' (+1)':'')+'</td><td>'+durationLabel(sleepMinutesForWakeDate(nextDateKey(k)))+'</td><td>'+fmt(first)+'</td><td>'+fmt(last)+'</td><td>'+(activityDone(d,'walking')?'Yes':'—')+'</td><td>'+esc(d.mood||'—')+'</td></tr>'}).join('');
+ $('summary').innerHTML='<table><thead><tr><th>Date</th><th>Entries</th><th>Outside</th><th>Wake</th><th>Bed</th><th>Sleep</th><th>Next wake duration</th><th>First meal (Breakfast)</th><th>Last meal (Snack/Dinner)</th><th>Walk</th><th>Mood</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footer-note">Bed and sleep are shown on their entry date. Sleep duration is calculated against the following date’s wake-up. First meal is the earliest Breakfast; last meal is the latest Snack or Dinner.</p>;
 }
 function renderSleepChart(keys,values){
  const valid=values.some(v=>v!=null);if(!valid){$('sleepChart').innerHTML='<div class="empty">No complete sleep and next-morning wake-up pairs in this period.</div>';return}
