@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.3</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.4</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -44,12 +44,12 @@
 <section id="insights" class="hidden">
  <div class="panel"><div class="row"><strong>Selected timeframe</strong><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p></div>
  <details class="panel collapsible"><summary><h2>Sleep Analytics</h2></summary><div class="section-body"><div class="section"><h2>Sleep duration</h2><div class="stats" id="sleepStats"></div></div><div class="section"><h2>Sleep & wake-up times</h2><div class="stats" id="sleepTimingStats"></div></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div></details>
- <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Average Last Intake and after-midnight counts use the nearest food entry before sleep. Best Last Intake is the nightly last food entry with the longest gap before sleep; Worst Last Intake is the nightly last food entry nearest to sleep. Drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
+ <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Food entries are assigned to the next recorded sleep session: the sleep timestamp ends that food day, with no fixed 24-hour cutoff. Average Last Intake and after-midnight counts use that session's final food entry. Average Last Meal Gap is the time between the final food entry and sleep. Drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
  <details class="panel collapsible"><summary><h2>Activities & child exposure</h2></summary><div class="section-body"><div class="stats" id="activityStats"></div><h2 style="margin-top:16px">Walking consistency</h2><div id="walkingChart" class="day-grid"></div><p class="footer-note">Green = walking done; grey = routine recorded without walking; light = no routine record.</p></div></details>
  <details class="panel collapsible"><summary><h2>Daily breakdown</h2></summary><div class="section-body"><div id="summary" class="table-scroll"></div></div></details>
 </section>
 <section id="settings" class="hidden">
- <div class="panel"><h2>My goals</h2><p class="muted">Daily targets used by your home-page recommendations.</p><div class="grid"><div><label for="goalFirstMeal">First meal time</label><input type="time" id="goalFirstMeal"></div><div><label for="goalLastMeal">Last meal time</label><input type="time" id="goalLastMeal"></div><div><label for="goalSleep">Sleep duration (hours)</label><input type="number" id="goalSleep" min="1" max="12" step="0.5"></div></div><div class="actions"><button class="primary" id="saveGoals">Save goals</button></div><p id="goalsNotice" class="footer-note"></p></div>
+ <div class="panel"><h2>My goals</h2><p class="muted">Daily targets used by your home-page recommendations.</p><div class="grid"><div><label for="goalFirstMeal">First meal time</label><input type="time" id="goalFirstMeal"></div><div><label for="goalLastMeal">Last meal time</label><input type="time" id="goalLastMeal"></div><div><label for="goalSleep">Sleep duration (hours)</label><input type="number" id="goalSleep" min="1" max="12" step="0.5"></div><div><label for="goalLastMealGap">Last meal gap (hours)</label><input type="number" id="goalLastMealGap" min="0" max="12" step="0.25" value="1"></div></div><div class="actions"><button class="primary" id="saveGoals">Save goals</button></div><p id="goalsNotice" class="footer-note"></p></div>
  <div class="panel"><h2>Backup & restore</h2><p class="muted">Your records stay in this browser's on-device database. Download backups regularly and keep a copy somewhere safe.</p><div class="actions"><button class="primary" id="shareBackup">Share backup</button><button id="backup">Download backup</button><button id="restoreBtn">Restore backup</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div><p id="notice"></p><p class="footer-note">Restore is non-destructive: existing values are kept, and backup values fill missing fields. Meals are combined by ID. No sleep or bed migration runs during restore or startup.</p></div>
  <div class="panel"><h2>Data management</h2><button class="danger" id="erase">Delete all data on this device</button><p class="footer-note">This permanently clears this browser's local tracker database. Download a backup first.</p></div>
 </section>
@@ -140,7 +140,7 @@ function renderDayView(){
  $('entryCount').textContent=data.meals.filter(m=>m.date===key).length+' food entries';
  renderOverviewTimeline();
 }
-const DEFAULT_GOALS={firstMeal:'10:00',lastMeal:'22:00',sleepMinutes:420};
+const DEFAULT_GOALS={firstMeal:'10:00',lastMeal:'22:00',sleepMinutes:420,lastMealGapMinutes:60};
 function goals(){return {...DEFAULT_GOALS,...(data.goals||{})}}
 function mealTimesForDate(k){
  const meals=data.meals.filter(m=>m.date===k&&minutesOf(m.time)!=null);
@@ -153,12 +153,20 @@ function intakesBeforeSleepForWakeDate(wakeDate){
  if(!sleep||sleepMinute==null)return [];
  const sleepDate=shiftDate(previousDateKey(wakeDate),sleep.nextDay?1:0);
  const sleepAt=Date.parse(sleepDate+'T00:00:00')/60000+sleepMinute;
+ // Sleep timestamps, not a fixed-hour window, define food-day boundaries.
+ const previousSleepAt=Object.keys(data.days).reduce((latest,entryDate)=>{
+  const prior=sleepRecordForEntryDate(entryDate),priorMinute=minutesOf(prior?.time);
+  if(!prior||priorMinute==null)return latest;
+  const priorDate=shiftDate(entryDate,prior.nextDay?1:0);
+  const timestamp=Date.parse(priorDate+'T00:00:00')/60000+priorMinute;
+  return timestamp<sleepAt&&timestamp>latest?timestamp:latest;
+ },-Infinity);
  return data.meals.filter(meal=>(meal.type||'').toLowerCase()!=='drink').map(meal=>{
   const minute=minutesOf(meal.time);
   if(minute==null||!/^\d{4}-\d{2}-\d{2}$/.test(meal.date||''))return null;
   const timestamp=Date.parse(meal.date+'T00:00:00')/60000+minute;
   const gap=sleepAt-timestamp;
-  return gap>0&&gap<=1440?{minute,date:meal.date,food:meal.food,type:meal.type,timestamp,gap}:null;
+  return timestamp<sleepAt&&timestamp>previousSleepAt?{minute,date:meal.date,food:meal.food,type:meal.type,timestamp,gap}:null;
  }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
 }
 function lastMealBeforeSleepForWakeDate(wakeDate){
@@ -171,11 +179,12 @@ function renderRecommendations(){
  const selected=today(),g=goals(),keys=Array.from({length:7},(_,i)=>shiftDate(selected,-7+i));
  const first=keys.map(k=>mealTimesForDate(k).first),lastSessions=keys.map(lastMealBeforeSleepForWakeDate),sleep=keys.map(sleepMinutesForWakeDate);
  const avg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
- const gf=minutesOf(g.firstMeal),gl=minutesOf(g.lastMeal),gs=Number(g.sleepMinutes)||420;
+ const gf=minutesOf(g.firstMeal),gl=minutesOf(g.lastMeal),gs=Number(g.sleepMinutes)||420,gg=Number(g.lastMealGapMinutes)||60;
  const actualMeals=mealTimesForDate(selected),actualSleep=sleepMinutesForWakeDate(selected),actualLast=lastMealBeforeSleepForWakeDate(selected);
  const firstAvg=avg(first),lastOffsets=lastSessions.map(x=>x&&gl!=null?clockDeltaFromGoal(x.minute,gl):null),lastAvgOffset=avg(lastOffsets);
  const lastAvg=lastAvgOffset==null||gl==null?null:(gl+lastAvgOffset+1440)%1440,sleepAvg=avg(sleep);
  const actualLastDelta=actualLast&&gl!=null?clockDeltaFromGoal(actualLast.minute,gl):null;
+ const lastMealGaps=lastSessions.map(x=>x?.gap??null),lastMealGapAvg=avg(lastMealGaps);
  const insight=(label,value,goal,mode,deltaOverride)=>{
   if(value==null)return '<p class="rec-insight">'+label+' not recorded.</p>';
   const delta=deltaOverride==null?value-goal:deltaOverride;
@@ -191,15 +200,16 @@ function renderRecommendations(){
  $('recommendations').innerHTML=[
   card('First meal',gf,actualMeals.first,firstAvg,timeText,'meal'),
   card('Last meal before sleep',gl,actualLast?.minute??null,lastAvg,timeText,'meal',actualLastDelta,lastAvgOffset),
+  card('Last meal gap',gg,actualLast?.gap??null,lastMealGapAvg,durationLabel,'sleep'),
   card('Sleep duration',gs,actualSleep,sleepAvg,durationLabel,'sleep')
  ].join('');
 }
 async function saveGoals(){
- const first=$('goalFirstMeal').value,last=$('goalLastMeal').value,h=Number($('goalSleep').value);
- if(!first||!last||!Number.isFinite(h)||h<1||h>12){$('goalsNotice').textContent='Enter valid times and a sleep goal from 1 to 12 hours.';return}
- data.goals={firstMeal:first,lastMeal:last,sleepMinutes:Math.round(h*60)};await save();$('goalsNotice').textContent='Goals saved.';renderRecommendations();
+ const first=$('goalFirstMeal').value,last=$('goalLastMeal').value,h=Number($('goalSleep').value),gap=Number($('goalLastMealGap').value);
+ if(!first||!last||!Number.isFinite(h)||h<1||h>12||!Number.isFinite(gap)||gap<0||gap>12){$('goalsNotice').textContent='Enter valid times, a sleep goal from 1 to 12 hours, and a last meal gap from 0 to 12 hours.';return}
+ data.goals={firstMeal:first,lastMeal:last,sleepMinutes:Math.round(h*60),lastMealGapMinutes:Math.round(gap*60)};await save();$('goalsNotice').textContent='Goals saved.';renderRecommendations();
 }
-function loadGoals(){const g=goals();$('goalFirstMeal').value=g.firstMeal;$('goalLastMeal').value=g.lastMeal;$('goalSleep').value=g.sleepMinutes/60}
+function loadGoals(){const g=goals();$('goalFirstMeal').value=g.firstMeal;$('goalLastMeal').value=g.lastMeal;$('goalSleep').value=g.sleepMinutes/60;$('goalLastMealGap').value=(Number(g.lastMealGapMinutes)||60)/60}
 $('saveGoals').onclick=saveGoals;
 function renderOverview(){
  const key=today(),d=data.days[key]||{},meals=data.meals.filter(m=>m.date===key),healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
@@ -308,6 +318,7 @@ function insights(){
   ['Best First Intake',earliestTime(firstIntakes)==null?'—':fmt(String(Math.floor(earliestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(firstIntakes)%60).padStart(2,'0'))],
   ['Worst First Intake',latestTime(firstIntakes)==null?'—':fmt(String(Math.floor(latestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(latestTime(firstIntakes)%60).padStart(2,'0'))],
   ['Avg Last Intake',avgClock(lastIntakes)],
+  ['Avg Last Meal Gap',averageDuration(lastMealSessions.map(session=>session.intakes[session.intakes.length-1].gap))],
   ['Best Last Intake',intakeGapLabel(bestLastSession?.intake)],
   ['Worst Last Intake',intakeGapLabel(worstLastSession?.intake)],
   ['First intake after 10 AM',firstIntakes.filter(t=>t>10*60).length+' / '+keys.length],
@@ -320,7 +331,7 @@ function insights(){
  renderSleepChart(keys,sleepValues);
  $('walkingChart').innerHTML=keys.map(k=>'<div class="day-cell '+(activityDone(data.days[k],'walking')?'done':hasRoutine(data.days[k])?'tracked':'')+'" title="'+k+'">'+k.slice(8)+'</div>').join('');
  const rows=keys.slice().reverse().map(k=>{const m=meals.filter(x=>x.date===k),d=data.days[k]||{},sleep=selectedSleep(k),times=mealTimesForDate(k),lastSession=lastMealBeforeSleepForWakeDate(k),first=times.first==null?null:String(Math.floor(times.first/60)).padStart(2,'0')+':'+String(times.first%60).padStart(2,'0'),last=lastSession?String(Math.floor(lastSession.minute/60)).padStart(2,'0')+':'+String(lastSession.minute%60).padStart(2,'0'):null;return '<tr><td>'+k+'</td><td>'+m.length+'</td><td>'+m.filter(x=>x.source==='Outside').length+'</td><td>'+fmt(d.wake)+'</td><td>'+fmt(d.bed)+(isBedNextDay(d)?' (+1)':'')+'</td><td>'+fmt(sleep?.time)+(sleep?.nextDay?' (+1)':'')+'</td><td>'+durationLabel(sleepMinutesForWakeDate(nextDateKey(k)))+'</td><td>'+fmt(first)+'</td><td>'+fmt(last)+'</td><td>'+(activityDone(d,'walking')?'Yes':'—')+'</td></tr>'}).join('');
- $('summary').innerHTML='<table><thead><tr><th>Date</th><th>Entries</th><th>Outside</th><th>Wake</th><th>Bed</th><th>Sleep</th><th>Next wake duration</th><th>First intake</th><th>Last meal before sleep</th><th>Walk</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footer-note">Bed and sleep are shown on their entry date. Sleep duration is calculated against the following date’s wake-up. Last meal is the latest food entry in the 24 hours before that wake-date’s sleep session (drinks excluded).</p>';
+ $('summary').innerHTML='<table><thead><tr><th>Date</th><th>Entries</th><th>Outside</th><th>Wake</th><th>Bed</th><th>Sleep</th><th>Next wake duration</th><th>First intake</th><th>Last meal before sleep</th><th>Walk</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footer-note">Bed and sleep are shown on their entry date. Sleep duration is calculated against the following date’s wake-up. Food entries belong to the next recorded sleep session after their timestamp; sleep time marks the end of that food day. Last meal gap is measured from the final food entry to sleep (drinks excluded).</p>';
 }
 function renderSleepChart(keys,values){
  const valid=values.some(v=>v!=null);if(!valid){$('sleepChart').innerHTML='<div class="empty">No complete sleep and next-morning wake-up pairs in this period.</div>';return}
