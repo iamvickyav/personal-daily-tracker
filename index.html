@@ -177,7 +177,7 @@ function renderRecommendations(){
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const recover=(a,target,min)=>a.some(v=>v==null)?target:clamp(7*target-a.reduce((x,y)=>x+y,0),min,target);
  const rf=recover(first,gf,480),rl=recover(last,gl,1140);
- const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sleep.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=clamp(raw,gs,540);
+ const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=clamp(raw,gs,540);
  const bar=(v)=>'<div class="rec-track"><div class="rec-fill" style="width:'+v+'%"></div></div>';
  const card=(name,a,goal,target,isTime)=>{
   if(a==null)return '<article class="rec-card"><strong>'+name+'</strong><p>Not enough recorded data. Aim for '+goal+'.</p></article>';
