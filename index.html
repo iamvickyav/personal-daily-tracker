@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.4.0</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.0</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -42,50 +42,10 @@
  <div class="panel"><div class="row"><h2>Day summary</h2><span class="muted" id="entryCount"></span></div><div id="dayMeta" class="meta"></div><div id="dayEvents" class="timeline"></div><div id="mealEditor" class="panel edit-panel hidden"><h2>Edit food / drink</h2><div class="grid"><div><label for="editMealTime">Time</label><input id="editMealTime" type="time"></div><div><label for="editMealType">Meal type</label><select id="editMealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select></div><div class="wide"><label for="editFood">Food / drink</label><input id="editFood"></div><div><label for="editSource">Source</label><select id="editSource"><option>Home</option><option>Outside</option></select></div><div><label for="editNotes">Notes</label><input id="editNotes"></div><div class="wide"><label for="editFoodHealth">Food balance</label><select id="editFoodHealth"><option value="neutral">Neutral</option><option value="healthy">Healthy</option><option value="unhealthy">Unhealthy</option></select></div></div><div class="actions"><button class="primary" id="saveMealEdit">Save changes</button><button id="cancelMealEdit">Cancel</button></div></div></div>
 </section>
 <section id="insights" class="hidden">
- <details class="panel collapsible">
-  <summary><h2>How calculations work</h2></summary>
-  <div class="section-body">
-   <p class="muted">This guide explains the calculations currently used in this app. Examples are illustrative; they do not change your records or calculations.</p>
-   <div class="section">
-    <h2>Sleep duration</h2>
-    <p>Sleep is assigned to the date you wake up, not the date you entered the sleep time. The app pairs the sleep record from the previous calendar date with the wake-up time on the selected date. The “After midnight” setting determines which calendar date the time belongs to.</p>
-    <p><strong>Example:</strong> Sleep at 11:00 PM on 18 Dec and wake at 6:00 AM on 19 Dec = <strong>7 hours</strong> for 19 Dec.</p>
-    <p>The calculation is accepted only when both times exist and the result is greater than 0 and no more than 24 hours. An average uses only complete, valid sleep/wake pairs; missing or invalid pairs are excluded, not counted as zero.</p>
-   </div>
-   <div class="section">
-    <h2>Average sleep and short nights</h2>
-    <p>Average sleep duration and average sleep start time use valid sleep/wake pairs only. “Sleep below 7 hours” and “Sleep below 5 hours” count valid nights strictly shorter than those thresholds; the denominator is the number of calendar days in the selected range. Missing or invalid nights are not counted in the numerator.</p>
-    <p><strong>Example:</strong> 6h, 7h and 8h = 21h ÷ 3 = <strong>7h average</strong>. One night is below 7 hours; none are below 6 hours.</p>
-    <p>Shortest Sleep and Longest Sleep are the minimum and maximum valid durations in the selected date range. Sleep-start comparisons account for the after-midnight flag: a start at 2:00 AM on the next calendar date is later in the same sleep cycle than a start at 11:00 PM. Best Sleep Start is the earliest point in that overnight cycle and Worst Sleep Start is the latest. Average Sleep Start uses a clock-time average that handles sessions around midnight.</p>
-   </div>
-   <div class="section">
-    <h2>First meal and last meal before sleep</h2>
-    <p>First meal is the earliest recorded Breakfast on the wake-up date. Last meal is the latest recorded food entry in the 24 hours before that wake-date’s sleep session. It is linked to the sleep record using the same date pairing as sleep duration, so a meal after midnight can still be the last meal for the previous evening’s sleep. Drink entries are excluded. If sleep time is not recorded, Last Meal is left blank.</p>
-    <p><strong>Example:</strong> Dinner at 10:00 PM, a snack at 2:00 AM, and sleep at 4:00 AM: the 2:00 AM snack is the last meal before sleep. The 7-day average uses the last meal before each of the previous seven sleep sessions.</p>
-    <p>Clock-time comparisons wrap across midnight. For a 10:00 PM goal, a 2:00 AM last meal is 4 hours later, not 20 hours earlier. Clock-time averages use a circular average so times around midnight are handled correctly.</p>
-    <p>Average eating window remains a calendar-date calculation: for each date with at least two timed entries, it is the latest recorded intake that date minus the earliest recorded intake that date. Those daily windows are then averaged.</p>
-    <p><strong>Example:</strong> First intake 8:00 AM and last intake 8:30 PM = a 12h 30m eating window for that date.</p>
-    <p>“Entries at/after 9 PM” and “at/after 10 PM” count individual food and drink entries, not days. The latest recorded intake is the latest clock time among entries in the selected range.</p>
-    <p class="muted">Only entries you log are included. An unrecorded meal is not assumed to be a skipped meal. Clock-time averages use the app’s current arithmetic average of minutes after midnight.</p>
-   </div>
-   <div class="section">
-    <h2>Food balance and food source</h2>
-    <p>Each food or drink entry is counted once as Healthy, Unhealthy or Neutral, based on the label saved with that entry. The corresponding shares use total entries as the denominator. Entries from Outside are counted separately from Home entries.</p>
-    <p><strong>Example:</strong> 10 entries: 3 Healthy, 2 Unhealthy and 5 Neutral = 30%, 20% and 50%. If 4 entries are marked Outside, Outside share is 40%.</p>
-    <p>These are counts of your own labels and recorded sources; they are not a nutritional assessment. Older entries without a health label are treated as Neutral.</p>
-   </div>
-   <div class="section">
-    <h2>Activities and mood</h2>
-    <p>Activity metrics count the number of dates in the selected range where the corresponding activity is explicitly recorded as done. “Days with routine recorded” counts dates with at least one routine field recorded. Mood distribution counts only dates with an explicitly saved Good, Average or Bad mood.</p>
-    <p><strong>Example:</strong> Walking on 3 of 7 dates is shown as 3 / 7. If mood is recorded on 2 dates (one Good and one Average), mood recorded is 2 / 7; the other 5 dates are not classified as a mood.</p>
-    <p>Missing records are not treated as “No”, “Bad” or zero activity.</p>
-   </div>
-   <p class="footer-note">Date-range metrics use the selected 7, 30 or 90 completed calendar dates, ending yesterday. The 7-day meal averages therefore use the same dates as the home-page baseline when the selected date is today. Only the metrics described above are calculated; this guide does not introduce targets, recovery calculations or recommendations.</p>
-  </div>
- </details>
- <div class="panel"><div class="row"><h2>Analytics dashboard</h2><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p>
-  <div class="section"><h2>Sleep</h2><div class="section"><h2>Sleep duration</h2><div class="stats" id="sleepStats"></div></div><div class="section"><h2>Sleep & wake-up times</h2><div class="stats" id="sleepTimingStats"></div></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div>
-  <div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div><h2 style="margin-top:16px">Food source</h2><div id="foodChart"></div><h2 style="margin-top:16px">Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">Timing metrics use recorded food and drink entries only. Missing entries are not assumed to mean you did not eat.</p></div>
+ <div class="panel"><div class="row"><strong>Selected timeframe</strong><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p></div>
+ <div class="panel"><h2>Analytics dashboard</h2>
+  <details class="panel collapsible"><summary><h2>Sleep analytics</h2></summary><div class="section-body"><div class="section"><h2>Sleep duration</h2><div class="stats" id="sleepStats"></div></div><div class="section"><h2>Sleep & wake-up times</h2><div class="stats" id="sleepTimingStats"></div></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div></details>
+  <details class="panel collapsible"><summary><h2>Food analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">Intake timing uses the earliest and latest recorded food or drink entry on each date. “Last intake after 00 AM” counts final intakes between 12:00 AM and 5:59 AM.</p></div></div></details>
   <div class="section"><h2>Activities & child exposure</h2><div class="stats" id="activityStats"></div><h2 style="margin-top:16px">Walking consistency</h2><div id="walkingChart" class="day-grid"></div><p class="footer-note">Green = walking done; grey = routine recorded without walking; light = no routine record.</p></div>
   <div class="section"><h2>Mood</h2><div class="stats" id="moodStats"></div><h2 style="margin-top:16px">Mood distribution</h2><div id="moodChart"></div></div>
   <div class="section"><h2>Daily breakdown</h2><div id="summary" class="table-scroll"></div></div>
@@ -290,7 +250,7 @@ function cardGrid(items){return items.map(x=>'<div class="stat"><b>'+x[1]+'</b><
 function insights(){
  const days=Number($('analyticsRange').value||7),end=new Date(($('date').value||today())+'T12:00:00'),keys=[];end.setDate(end.getDate()-1);
  for(let i=days-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);keys.push(dateKey(d))}
- const keySet=new Set(keys),meals=data.meals.filter(m=>keySet.has(m.date)),outside=meals.filter(m=>m.source==='Outside').length;
+ const keySet=new Set(keys),meals=data.meals.filter(m=>keySet.has(m.date));
  const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
  const sleepValues=keys.map(sleepMinutesForWakeDate);
  const completedNights=keys.map(wakeDate=>{
@@ -329,24 +289,27 @@ function insights(){
   ['Worst Wake-up',latestWake?fmt(latestWake.time):'—']
  ]);
  const healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
- $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—'],['Outside entries',outside],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—']]);
+ $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—']]);
  const timedMeals=meals.map(m=>({...m,minute:minutesOf(m.time)})).filter(m=>m.minute!=null);
- const dailyMealTimes=keys.map(k=>mealTimesForDate(k));
- const firstTimes=dailyMealTimes.map(x=>x.first).filter(x=>x!=null);
- const lastSessions=keys.map(lastMealBeforeSleepForWakeDate);
- const lastTimes=lastSessions.map(x=>x?.minute).filter(x=>x!=null);
- const spans=dailyMealTimes.filter(x=>x.first!=null&&x.last!=null).map(x=>x.last-x.first);
+ const dailyIntakes=keys.map(k=>{
+  const times=timedMeals.filter(m=>m.date===k).map(m=>m.minute).sort((a,b)=>a-b);
+  return times.length?{first:times[0],last:times[times.length-1]}:null;
+ }).filter(Boolean);
+ const firstIntakes=dailyIntakes.map(x=>x.first),lastIntakes=dailyIntakes.map(x=>x.last);
  const avgClock=values=>avgTime(values.map(n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')));
- const lateMeals=timedMeals.filter(m=>m.minute>=21*60).length;
- const veryLateMeals=timedMeals.filter(m=>m.minute>=22*60).length;
- const latestMeal=timedMeals.reduce((best,m)=>!best||m.minute>best.minute?m:best,null);
+ const earliestTime=values=>values.length?Math.min(...values):null;
+ const latestTime=values=>values.length?Math.max(...values):null;
  $('mealTimingStats').innerHTML=cardGrid([
-  ['Average first intake',avgClock(firstTimes)],
-  ['Average last meal before sleep',avgClock(lastTimes)],
-  ['Average eating window',spans.length?durationLabel(Math.round(spans.reduce((a,b)=>a+b,0)/spans.length))+' · '+spans.length+' days':'—'],
-  ['Entries at/after 9 PM',lateMeals+' / '+timedMeals.length],
-  ['Entries at/after 10 PM',veryLateMeals+' / '+timedMeals.length],
-  ['Latest recorded intake',latestMeal?fmt(latestMeal.time)+' · '+dateLabel(latestMeal.date):'—']
+  ['Avg First Intake',avgClock(firstIntakes)],
+  ['Best First Intake',earliestTime(firstIntakes)==null?'—':fmt(String(Math.floor(earliestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(firstIntakes)%60).padStart(2,'0'))],
+  ['Worst First Intake',latestTime(firstIntakes)==null?'—':fmt(String(Math.floor(latestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(latestTime(firstIntakes)%60).padStart(2,'0'))],
+  ['Avg Last Intake',avgClock(lastIntakes)],
+  ['Best Last Intake',earliestTime(lastIntakes)==null?'—':fmt(String(Math.floor(earliestTime(lastIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(lastIntakes)%60).padStart(2,'0'))],
+  ['Worst Last Intake',latestTime(lastIntakes)==null?'—':fmt(String(Math.floor(latestTime(lastIntakes)/60)).padStart(2,'0')+':'+String(latestTime(lastIntakes)%60).padStart(2,'0'))],
+  ['First intake after 10 AM',firstIntakes.filter(t=>t>10*60).length+' / '+keys.length],
+  ['First intake after 11 AM',firstIntakes.filter(t=>t>11*60).length+' / '+keys.length],
+  ['Last intake after 10 PM',lastIntakes.filter(t=>t>=22*60).length+' / '+keys.length],
+  ['Last intake after 00 AM',lastIntakes.filter(t=>t>0&&t<6*60).length+' / '+keys.length]
  ]);
  const activities=[['walking','Walking'],['playing','Playing'],['kidOutdoorVisit','Kid outdoor visit'],['kidSunExposure','Kid sun exposure']];
  $('activityStats').innerHTML=cardGrid([...activities.map(([k,n])=>[n,keys.filter(d=>activityDone(data.days[d],k)).length+' / '+days]),['Days with routine recorded',keys.filter(k=>hasRoutine(data.days[k])).length+' / '+days]]);
@@ -355,7 +318,6 @@ function insights(){
  renderSleepChart(keys,sleepValues);
  $('walkingChart').innerHTML=keys.map(k=>'<div class="day-cell '+(activityDone(data.days[k],'walking')?'done':hasRoutine(data.days[k])?'tracked':'')+'" title="'+k+'">'+k.slice(8)+'</div>').join('');
  $('moodChart').innerHTML=moodTotal?Object.entries(moodCounts).map(([name,count])=>'<div class="metric-row"><span>'+name+'</span><div class="metric-track"><div class="metric-fill" style="width:'+(count/moodTotal*100)+'%"></div></div><strong>'+count+'</strong></div>').join(''):'<div class="empty">No mood entries in this period.</div>';
- $('foodChart').innerHTML=meals.length?'<div class="metric-row"><span>Home</span><div class="metric-track"><div class="metric-fill" style="width:'+((meals.length-outside)/meals.length*100)+'%"></div></div><strong>'+(meals.length-outside)+'</strong></div><div class="metric-row"><span>Outside</span><div class="metric-track"><div class="metric-fill" style="width:'+(outside/meals.length*100)+'%"></div></div><strong>'+outside+'</strong></div>':'<div class="empty">No food or drink entries in this period.</div>';
  const rows=keys.slice().reverse().map(k=>{const m=meals.filter(x=>x.date===k),d=data.days[k]||{},sleep=selectedSleep(k),times=mealTimesForDate(k),lastSession=lastMealBeforeSleepForWakeDate(k),first=times.first==null?null:String(Math.floor(times.first/60)).padStart(2,'0')+':'+String(times.first%60).padStart(2,'0'),last=lastSession?String(Math.floor(lastSession.minute/60)).padStart(2,'0')+':'+String(lastSession.minute%60).padStart(2,'0'):null;return '<tr><td>'+k+'</td><td>'+m.length+'</td><td>'+m.filter(x=>x.source==='Outside').length+'</td><td>'+fmt(d.wake)+'</td><td>'+fmt(d.bed)+(isBedNextDay(d)?' (+1)':'')+'</td><td>'+fmt(sleep?.time)+(sleep?.nextDay?' (+1)':'')+'</td><td>'+durationLabel(sleepMinutesForWakeDate(nextDateKey(k)))+'</td><td>'+fmt(first)+'</td><td>'+fmt(last)+'</td><td>'+(activityDone(d,'walking')?'Yes':'—')+'</td><td>'+esc(d.mood||'—')+'</td></tr>'}).join('');
  $('summary').innerHTML='<table><thead><tr><th>Date</th><th>Entries</th><th>Outside</th><th>Wake</th><th>Bed</th><th>Sleep</th><th>Next wake duration</th><th>First meal (Breakfast)</th><th>Last meal before sleep</th><th>Walk</th><th>Mood</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footer-note">Bed and sleep are shown on their entry date. Sleep duration is calculated against the following date’s wake-up. First meal is the earliest Breakfast; last meal is the latest food entry in the 24 hours before that wake-date’s sleep session (drinks excluded).</p>';
 }
