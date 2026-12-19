@@ -62,7 +62,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p>A little progress, every day.</p></div><span class="app-version">v1.32</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p>A little progress, every day.</p></div><span class="app-version">v1.33</span></header>
 <main class="wrap">
 <nav class="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="log">Daily log</button><button class="tab" data-tab="insights">Insights</button><button class="tab" data-tab="settings">Settings</button></nav>
 <section id="overview"><div class="page-heading"><div><h2 id="greeting">Good evening 👋</h2><p id="overviewDate">Your day, at a glance.</p></div><input class="date-pill" type="date" id="overviewDatePicker" aria-label="Dashboard date"></div><div class="stats overview-cards" id="overviewCards"></div><div class="overview-grid"><div class="panel"><div class="row"><h2>Today at a glance</h2><span class="muted" id="overviewEntryCount"></span></div><div id="overviewTimeline" class="day-events"></div></div><div><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly-bars"></div></div><div class="panel" style="margin-top:16px"><h2>Food balance</h2><div id="overviewFood" class="stats"></div></div></div></div></section><section id="log" class="hidden">
@@ -134,7 +134,7 @@ function sleepEntryTimeForDate(key){const d=data.days[key]||{};if(d.sleep)return
 function sleepIsNextDayForEntryDate(key){const d=data.days[key]||{};if(d.sleep)return !!d.sleepNextDay;const migratedWakeDay=data.days[nextDateKey(key)];if(migratedWakeDay?.sleepWakeDate)return !migratedWakeDay.sleepPreviousDay;return false}
 function sleepForWakeDate(key){const wakeDay=data.days[key]||{},entryDay=data.days[previousDateKey(key)]||{};if(entryDay.sleep)return {time:entryDay.sleep,nextDay:!!entryDay.sleepNextDay};if(wakeDay.sleepWakeDate)return {time:wakeDay.sleepWakeDate,nextDay:!wakeDay.sleepPreviousDay};if(wakeDay.sleep&&Object.prototype.hasOwnProperty.call(wakeDay,'sleepPreviousDay'))return {time:wakeDay.sleep,nextDay:!wakeDay.sleepPreviousDay};return null}
 function sleepMinutesForDate(k){const wakeDay=data.days[k]||{},entry=sleepForWakeDate(k);if(!entry||!wakeDay.wake)return null;const st=minutesOf(entry.time),wt=minutesOf(wakeDay.wake);if(st==null||wt==null)return null;const sleepAt=st+(entry.nextDay?1440:0),wakeAt=wt+1440,duration=wakeAt-sleepAt;return duration>0&&duration<=1440?duration:null}
-function sleepLatencyForDate(k){let d=data.days[k],prev=data.days[previousDateKey(k)],entry=sleepForWakeDate(k);if(!prev?.bed||!entry)return null;let b=minutesOf(prev.bed),st=minutesOf(entry.time);if(b==null||st==null)return null;let bedAt=b-(isBedNextDay(prev)?0:1440),sleepAt=st+(entry.previousDay?-1440:0);let v=sleepAt-bedAt;return v>=0&&v<=720?v:null}
+function sleepLatencyForDate(k){const entryDay=data.days[previousDateKey(k)]||{},entry=sleepForWakeDate(k);if(!entryDay.bed||!entry)return null;const b=minutesOf(entryDay.bed),st=minutesOf(entry.time);if(b==null||st==null)return null;const bedAt=b+(isBedNextDay(entryDay)?1440:0),sleepAt=st+(entry.nextDay?1440:0),latency=sleepAt-bedAt;return latency>=0&&latency<=720?latency:null}
 function averageDuration(a){let v=a.filter(x=>x!=null);return v.length?durationLabel(Math.round(v.reduce((x,y)=>x+y,0)/v.length)):'—'}
 function avgTime(ts){if(!ts.length)return '—';let a=ts.map(t=>{let[h,m]=t.split(':').map(Number);return h*60+m}).sort((x,y)=>x-y);let gaps=a.map((v,i)=>({g:(a[(i+1)%a.length]+(i===a.length-1?1440:0))-v,i}));let cut=gaps.reduce((p,c)=>c.g>p.g?c:p).i,start=a[(cut+1)%a.length],vals=a.map(v=>v<start?v+1440:v),n=Math.round(vals.reduce((x,y)=>x+y,0)/vals.length)%1440;return fmt(String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0'))}
 function insights(){
@@ -144,7 +144,7 @@ const meals=data.meals.filter(m=>keys.includes(m.date)),outside=meals.filter(m=>
 const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
 const sleepValues=keys.map(sleepMinutesForDate);const walkingTrackedCount=keys.filter(k=>hasRoutine(data.days[k])).length;const walkDays=keys.filter(k=>activityDone(data.days[k],'walking')).length;
 const moodCounts={Good:0,Average:0,Bad:0};keys.forEach(k=>{let m=data.days[k]?.mood;if(moodCounts[m]!==undefined)moodCounts[m]++});
-const wake=keys.map(k=>data.days[k]?.wake).filter(Boolean),beds=keys.map(k=>data.days[previousDateKey(k)]?.bed).filter(Boolean),sleeps=keys.map(sleepEntryTimeForDate).filter(Boolean);
+const wake=keys.map(k=>data.days[k]?.wake).filter(Boolean),beds=keys.map(k=>data.days[previousDateKey(k)]?.bed).filter(Boolean),sleeps=keys.map(k=>sleepEntryTimeForDate(previousDateKey(k))).filter(Boolean);
 $('analyticsPeriod').textContent=keys[0]+' to '+keys[keys.length-1]+' · '+recorded.length+' days with activity recorded';
 const cardGrid=items=>items.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
 $('sleepStats').innerHTML=cardGrid([['Avg. sleep duration',averageDuration(sleepValues)],['Time to fall asleep',averageDuration(keys.map(sleepLatencyForDate))],['Avg. wake-up',avgTime(wake)],['Avg. bed time',avgTime(beds)],['Avg. sleep time',avgTime(sleeps)]]);
