@@ -176,7 +176,7 @@ function renderRecommendations(){
  const gf=minutesOf(g.firstMeal),gl=minutesOf(g.lastMeal),gs=Number(g.sleepMinutes)||420;
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const recover=(a,target,min)=>a.some(v=>v==null)?target:clamp(7*target-a.reduce((x,y)=>x+y,0),min,target);
- const rf=recover(first,gf,480),rl=recover(last,gl,1140);
+ const rf=recover(first,gf,510),rl=recover(last,gl,1230);
  const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=clamp(raw,gs,540);
  const bar=(v)=>'<div class="rec-track"><div class="rec-fill" style="width:'+v+'%"></div></div>';
  const card=(name,a,goal,target,isTime)=>{
