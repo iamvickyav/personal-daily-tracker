@@ -253,7 +253,7 @@ $('quickAddMenu').onclick=e=>{const b=e.target.closest('[data-quick-action]');if
 document.addEventListener('click',e=>{if(!$('quickAddMenu').contains(e.target)&&e.target!==$('quickAddFab'))closeQuickAdd()});
 function cardGrid(items){return items.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')}
 function insights(){
- const days=Number($('analyticsRange').value||7),end=new Date(),keys=[];end.setHours(12,0,0,0);end.setDate(end.getDate()-1);
+ const days=Number($('analyticsRange').value||7),end=new Date(($('date').value||today())+'T12:00:00'),keys=[];end.setDate(end.getDate()-1);
  for(let i=days-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);keys.push(dateKey(d))}
  const keySet=new Set(keys),meals=data.meals.filter(m=>keySet.has(m.date)),outside=meals.filter(m=>m.source==='Outside').length;
  const recorded=keys.filter(k=>hasRoutine(data.days[k])||data.meals.some(m=>m.date===k));
