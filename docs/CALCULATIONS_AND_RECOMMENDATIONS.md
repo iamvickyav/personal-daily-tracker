@@ -18,7 +18,7 @@ Example: sleep at 11:00 PM on 18 Dec and wake at 6:00 AM on 19 Dec = 7 hours, at
 - Below-7h and below-6h counts use strict less-than comparisons.
 - Shortest night is the minimum valid duration in the selected range.
 - Earliest/latest sleep start are the earliest/latest clock times among valid nights.
-- The selected Insights range is 7, 30 or 90 calendar dates and includes today.
+- The selected Insights range is 7, 30 or 90 calendar dates and includes today. The daily breakdown shows each date's first Breakfast and last Snack/Dinner.
 
 Example: 6h, 7h and 8h = 7h average; one night below 7h and none below 6h.
 
@@ -58,30 +58,30 @@ Goals are stored in the app's existing data record and therefore travel with a n
 - Last meal time (default 10:00 PM)
 - Sleep duration (default 7 hours)
 
-The home page recommendations use the six calendar dates immediately before today. Today's incomplete records are not included in the baseline. Recommendations refresh when the home page renders and after goals are saved.
+The home page recommendations use the seven calendar dates immediately before today. Today's incomplete records are excluded from the baseline. Today's incomplete records are not included in the baseline. Recommendations refresh when the home page renders and after goals are saved.
 
 ### First and last meal recovery calculation
 The goal is to make the **next rolling seven-day average** meet or move toward the configured time goal.
 
-The six-day average is calculated from the six daily first/last times that are available. First meal means the earliest entry typed **Breakfast** on that date; it does not mean the earliest food or drink of any type. If a date has no timed Breakfast entry, that date is excluded from the first-meal average. Last meal means the latest timed food/drink entry of any type.
+The seven-day average is calculated from available daily first/last times in the previous seven calendar dates. Dates without a qualifying timed entry are excluded. First meal means the earliest entry typed **Breakfast** on that date; it does not mean the earliest food or drink of any type. If a date has no timed Breakfast entry, that date is excluded from the first-meal average. Last meal means the latest timed entry categorised as Snack or Dinner; Drinks and other types are excluded.
 
 Today's recommendation uses a gradual 30-minute adjustment rather than trying to erase the full six-day deviation in one day:
 
-- If the six-day average is later than the configured goal, recommend 30 minutes earlier, but never earlier than the goal.
+- If the seven-day average is later than the configured goal, recommend 30 minutes earlier, but never earlier than the goal.
 - If the average is already at or earlier than the goal, maintain that average rather than pushing the time later.
 - If there is no usable average, show the configured daily goal.
 
 Example: first-meal goal 10:00 AM and six-day breakfast average 11:30 AM = recommend 11:00 AM today, not 8:30 AM. If the average is 9:30 AM, maintain 9:30 AM.
 
 ### Sleep recovery calculation
-For six complete prior sleep durations:
+For seven complete prior sleep durations:
 
-`todayTarget = 7 * dailySleepGoal - sum(previousSixSleepMinutes)`
+`todayTarget = 7 * dailySleepGoal - sum(previousSevenSleepMinutes)`
 
 - The target is never below the normal daily sleep goal.
 - The target is capped at 9 hours for one night.
 - If the raw calculation exceeds 9 hours, the home page explicitly says the deficit should be improved over several nights, not repaid at once.
-- If fewer than six complete sleep durations are available, the app recommends the normal daily sleep goal; it does not treat missing nights as zero.
+- If fewer than seven complete sleep durations are available, the app recommends the normal daily sleep goal; it does not treat missing nights as zero.
 
 Example: goal 7h and six prior nights of 4h each = 24h recorded. The raw calculation asks for 25h tonight, but the app caps the recommendation at 9h. It does not ask the user to sleep 25 hours.
 
@@ -92,7 +92,7 @@ Example: goal 7h and six prior nights of 4h each = 24h recorded. The raw calcula
 
 ### Important limitations
 - Recommendations are based only on recorded data. They cannot infer unlogged meals or sleep.
-- The meal-time recommendation is a gradual 30-minute adjustment, not a seven-day deficit repayment calculation.
+- The meal-time recommendation is a gradual 30-minute adjustment from the previous seven-day average, not a seven-day deficit repayment calculation.
 - The meal-time arithmetic treats clock times as minutes after midnight. Data spanning midnight can make a simple average misleading; this should be upgraded to a circular/overnight-aware calculation before relying on such cases.
 - These recommendations are behaviour prompts, not medical advice. They do not diagnose sleep debt or prescribe a medical sleep duration.
 - The bounds (8:30 AM first meal, 8:30 PM last meal, 9 hours sleep) are conservative product rules and should be revisited if the user changes them.
