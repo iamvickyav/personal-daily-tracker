@@ -18,7 +18,7 @@ Example: sleep at 11:00 PM on 18 Dec and wake at 6:00 AM on 19 Dec = 7 hours, at
 - Below-7h and below-6h counts use strict less-than comparisons.
 - Shortest night is the minimum valid duration in the selected range.
 - Earliest/latest sleep start are the earliest/latest clock times among valid nights.
-- The selected Insights range is 7, 30 or 90 completed calendar dates, ending yesterday. The daily breakdown shows each date's first Breakfast and last Snack/Dinner.
+- The selected Insights range is 7, 30 or 90 completed calendar dates, ending the day before the dashboard's selected date. The daily breakdown shows each date's first Breakfast and last Snack/Dinner.
 
 Example: 6h, 7h and 8h = 7h average; one night below 7h and none below 6h.
 
