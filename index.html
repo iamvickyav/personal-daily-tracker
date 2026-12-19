@@ -170,8 +170,8 @@ function goals(){return {...DEFAULT_GOALS,...(data.goals||{})}}
 function mealTimesForDate(k){
  const meals=data.meals.filter(m=>m.date===k&&minutesOf(m.time)!=null);
  const breakfast=meals.filter(m=>(m.type||'').toLowerCase()==='breakfast').map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
- const all=meals.map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
- return {first:breakfast.length?breakfast[0]:null,last:all.length?all[all.length-1]:null};
+ const lastMeal=meals.filter(m=>['snack','dinner'].includes((m.type||'').toLowerCase())).map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
+ return {first:breakfast.length?breakfast[0]:null,last:lastMeal.length?lastMeal[lastMeal.length-1]:null};
 }
 function timeText(n){return fmt(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'))}
 function renderRecommendations(){
