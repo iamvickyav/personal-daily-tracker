@@ -14,7 +14,7 @@
 \n/* Restored the original collapsible Daily Log section treatment. */\n.collapsible{padding:0;overflow:hidden}.collapsible>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 20px}.collapsible>summary::-webkit-details-marker{display:none}.collapsible>summary h2{margin:0}.collapsible>summary:after{content:"⌄";font-size:20px;color:var(--muted)}.collapsible:not([open])>summary:after{content:"›"}.section-body{padding:0 20px 20px}\n@media(max-width:520px){.section-body{padding:0 14px 15px}.collapsible>summary{padding:16px 14px}}\n</style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.6</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.0.7</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -189,7 +189,7 @@ function renderRecommendations(){
  };
  const firstAvg=avg(first),lastAvg=avg(last),sleepAvg=avg(sleep);
  const sleepToday=actualSleep==null?null:actualSleep;
- const sleepDisplay=sleepToday==null?'':fmt(sleepEntry?.time)+' → '+fmt(wake)+' · '+durationLabel(sleepToday);
+ const sleepDisplay=sleepToday==null?'':durationLabel(sleepToday);
  $('recommendations').innerHTML=[
   card('First meal',gf,actualMeals.first,firstAvg,timeText,mealDelta(actualMeals.first,gf)),
   card('Last meal',gl,actualMeals.last,lastAvg,timeText,mealDelta(actualMeals.last,gl)),
