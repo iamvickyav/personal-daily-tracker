@@ -34,6 +34,46 @@
  <div class="panel"><div class="row"><h2>Day summary</h2><span class="muted" id="entryCount"></span></div><div id="dayMeta" class="meta"></div><div id="dayEvents" class="timeline"></div><div id="mealEditor" class="panel edit-panel hidden"><h2>Edit food / drink</h2><div class="grid"><div><label for="editMealTime">Time</label><input id="editMealTime" type="time"></div><div><label for="editMealType">Meal type</label><select id="editMealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select></div><div class="wide"><label for="editFood">Food / drink</label><input id="editFood"></div><div><label for="editSource">Source</label><select id="editSource"><option>Home</option><option>Outside</option></select></div><div><label for="editNotes">Notes</label><input id="editNotes"></div><div class="wide"><label for="editFoodHealth">Food balance</label><select id="editFoodHealth"><option value="neutral">Neutral</option><option value="healthy">Healthy</option><option value="unhealthy">Unhealthy</option></select></div></div><div class="actions"><button class="primary" id="saveMealEdit">Save changes</button><button id="cancelMealEdit">Cancel</button></div></div></div>
 </section>
 <section id="insights" class="hidden">
+ <details class="panel collapsible">
+  <summary><h2>How calculations work</h2></summary>
+  <div class="section-body">
+   <p class="muted">This guide explains the calculations currently used in this app. Examples are illustrative; they do not change your records or calculations.</p>
+   <div class="section">
+    <h2>Sleep duration</h2>
+    <p>Sleep is assigned to the date you wake up, not the date you entered the sleep time. The app pairs the sleep record from the previous calendar date with the wake-up time on the selected date. The “After midnight” setting determines which calendar date the time belongs to.</p>
+    <p><strong>Example:</strong> Sleep at 11:00 PM on 18 Dec and wake at 6:00 AM on 19 Dec = <strong>7 hours</strong> for 19 Dec.</p>
+    <p>The calculation is accepted only when both times exist and the result is greater than 0 and no more than 24 hours. An average uses only complete, valid sleep/wake pairs; missing or invalid pairs are excluded, not counted as zero.</p>
+   </div>
+   <div class="section">
+    <h2>Average sleep and short nights</h2>
+    <p>Average sleep duration = total minutes across valid nights ÷ number of valid nights. The “below 7 hours” and “below 6 hours” metrics count valid nights strictly shorter than those thresholds.</p>
+    <p><strong>Example:</strong> 6h, 7h and 8h = 21h ÷ 3 = <strong>7h average</strong>. One night is below 7 hours; none are below 6 hours.</p>
+    <p>The shortest night is the minimum valid duration in the selected date range. Earliest and latest sleep start show the earliest and latest clock times among those same valid nights.</p>
+   </div>
+   <div class="section">
+    <h2>First and last meal / intake times</h2>
+    <p>For each date, the app sorts all recorded food and drink entries by time. The first intake is the earliest entry; the last intake is the latest entry. The averages are calculated across dates that have at least one timed entry. Each date contributes one first time and one last time, regardless of how many entries were logged that day.</p>
+    <p><strong>Example:</strong> First intake times of 9:00 AM, 10:00 AM and 11:00 AM average to <strong>10:00 AM</strong>. Last intake times of 8:00 PM, 10:00 PM and 11:00 PM average to <strong>9:40 PM</strong> (rounded to the nearest minute).</p>
+    <p>Average eating window is calculated only for dates with at least two timed entries: that date’s last intake minus its first intake. Those daily windows are then averaged.</p>
+    <p><strong>Example:</strong> First intake 8:00 AM and last intake 8:30 PM = a 12h 30m eating window for that date.</p>
+    <p>“Entries at/after 9 PM” and “at/after 10 PM” count individual food and drink entries, not days. The latest recorded intake is the latest clock time among entries in the selected range.</p>
+    <p class="muted">Only entries you log are included. An unrecorded meal is not assumed to be a skipped meal. Clock-time averages use the app’s current arithmetic average of minutes after midnight.</p>
+   </div>
+   <div class="section">
+    <h2>Food balance and food source</h2>
+    <p>Each food or drink entry is counted once as Healthy, Unhealthy or Neutral, based on the label saved with that entry. The corresponding shares use total entries as the denominator. Entries from Outside are counted separately from Home entries.</p>
+    <p><strong>Example:</strong> 10 entries: 3 Healthy, 2 Unhealthy and 5 Neutral = 30%, 20% and 50%. If 4 entries are marked Outside, Outside share is 40%.</p>
+    <p>These are counts of your own labels and recorded sources; they are not a nutritional assessment. Older entries without a health label are treated as Neutral.</p>
+   </div>
+   <div class="section">
+    <h2>Activities and mood</h2>
+    <p>Activity metrics count the number of dates in the selected range where the corresponding activity is explicitly recorded as done. “Days with routine recorded” counts dates with at least one routine field recorded. Mood distribution counts only dates with an explicitly saved Good, Average or Bad mood.</p>
+    <p><strong>Example:</strong> Walking on 3 of 7 dates is shown as 3 / 7. If mood is recorded on 2 dates (one Good and one Average), mood recorded is 2 / 7; the other 5 dates are not classified as a mood.</p>
+    <p>Missing records are not treated as “No”, “Bad” or zero activity.</p>
+   </div>
+   <p class="footer-note">Date-range metrics use the selected 7, 30 or 90 calendar dates, including today. Only the metrics described above are calculated; this guide does not introduce targets, recovery calculations or recommendations.</p>
+  </div>
+ </details>
  <div class="panel"><div class="row"><h2>Analytics dashboard</h2><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p>
   <div class="section"><h2>Sleep</h2><div class="stats" id="sleepStats"></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div>
   <div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div><h2 style="margin-top:16px">Food source</h2><div id="foodChart"></div><h2 style="margin-top:16px">Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">Timing metrics use recorded food and drink entries only. Missing entries are not assumed to mean you did not eat.</p></div>
