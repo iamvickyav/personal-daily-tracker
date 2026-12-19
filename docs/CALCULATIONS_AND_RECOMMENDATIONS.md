@@ -24,7 +24,7 @@ Example: 6h, 7h and 8h = 7h average; one night below 7h and none below 6h.
 
 ### Meal timing insights
 - For each date, the first-meal recommendation uses the earliest timed entry explicitly typed **Breakfast**. Snacks, drinks and other meal types are not treated as breakfast.
-- The last-meal recommendation uses the latest timed food/drink entry of any type.
+- The last-meal recommendation uses the latest timed entry categorised as **Snack** or **Dinner**. Other types, including Drinks, are excluded from this recommendation.
 - Average first/last time averages one daily value per date, not every meal entry.
 - Average eating window is the average of daily (last intake - first intake), for dates with at least two timed entries.
 - Late-entry counts count individual entries at/after 9 PM and 10 PM.
