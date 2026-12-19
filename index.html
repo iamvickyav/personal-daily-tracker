@@ -208,8 +208,14 @@ function downloadBackup(){try{const file=createBackupFile(),url=URL.createObject
 $('backup').onclick=downloadBackup;
 $('shareBackup').onclick=async()=>{let file;try{file=createBackupFile();if(typeof navigator.share!=='function'){downloadBackup();$('notice').textContent='Native sharing unavailable. Backup downloaded instead.';return}await navigator.share({files:[file],title:'Personal Daily Tracker backup'});$('notice').textContent='Share sheet opened.'}catch(e){if(e?.name==='AbortError'){$('notice').textContent='Sharing cancelled.';return}if(file){downloadBackup();$('notice').textContent='Sharing failed; backup downloaded instead.'}else $('notice').textContent='Could not create backup: '+e.message}};
 function mergeDay(current,incoming){
- const out={...(incoming||{}),...(current||{})};
- if(incoming?.activities||current?.activities)out.activities={...(incoming?.activities||{}),...(current?.activities||{})};
+ const out={...(incoming||{})};
+ for(const [key,value] of Object.entries(current||{})){
+  if(value!==undefined&&value!==null&&value!=='')out[key]=value;
+ }
+ if(incoming?.activities||current?.activities){
+  out.activities={...(incoming?.activities||{})};
+  for(const [key,value] of Object.entries(current?.activities||{}))if(value!==undefined&&value!==null)out.activities[key]=value;
+ }
  return out;
 }
 function mergeBackup(current,incoming){
