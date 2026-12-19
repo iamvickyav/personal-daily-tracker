@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.0</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.6.1</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -315,7 +315,7 @@ function insights(){
  const avgClock=values=>avgTime(values.map(n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')));
  const earliestTime=values=>values.length?Math.min(...values):null;
  const latestTime=values=>values.length?Math.max(...values):null;
- const intakeGapLabel=intake=>intake?fmt(String(Math.floor(intake.minute/60)).padStart(2,'0')+':'+String(intake.minute%60).padStart(2,'0'))+' · '+durationLabel(intake.gap)+' before sleep':'—';
+ const intakeGapLabel=intake=>intake?fmt(String(Math.floor(intake.minute/60)).padStart(2,'0')+':'+String(intake.minute%60).padStart(2,'0')):'—';
  $('mealTimingStats').innerHTML=cardGrid([
   ['Avg First Intake',avgClock(firstIntakes)],
   ['Best First Intake',earliestTime(firstIntakes)==null?'—':fmt(String(Math.floor(earliestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(firstIntakes)%60).padStart(2,'0'))],
