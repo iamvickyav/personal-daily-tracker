@@ -167,28 +167,32 @@ function renderDayView(){
 }
 const DEFAULT_GOALS={firstMeal:'10:00',lastMeal:'22:00',sleepMinutes:420};
 function goals(){return {...DEFAULT_GOALS,...(data.goals||{})}}
-function mealTimesForDate(k){const a=data.meals.filter(m=>m.date===k).map(m=>minutesOf(m.time)).filter(v=>v!=null).sort((a,b)=>a-b);return a.length?{first:a[0],last:a[a.length-1]}:null}
+function mealTimesForDate(k){
+ const meals=data.meals.filter(m=>m.date===k&&minutesOf(m.time)!=null);
+ const breakfast=meals.filter(m=>(m.type||'').toLowerCase()==='breakfast').map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
+ const all=meals.map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
+ return {first:breakfast.length?breakfast[0]:null,last:all.length?all[all.length-1]:null};
+}
 function timeText(n){return fmt(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'))}
 function renderRecommendations(){
  const g=goals(),end=today(),keys=Array.from({length:6},(_,i)=>shiftDate(end,-6+i));
- const first=keys.map(k=>mealTimesForDate(k)?.first??null),last=keys.map(k=>mealTimesForDate(k)?.last??null),sleep=keys.map(sleepMinutesForWakeDate);
+ const first=keys.map(k=>mealTimesForDate(k).first),last=keys.map(k=>mealTimesForDate(k).last),sleep=keys.map(sleepMinutesForWakeDate);
  const avg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
  const gf=minutesOf(g.firstMeal),gl=minutesOf(g.lastMeal),gs=Number(g.sleepMinutes)||420;
- const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
- const recover=(a,target,min)=>a.some(v=>v==null)?target:clamp(7*target-a.reduce((x,y)=>x+y,0),min,target);
- const rf=recover(first,gf,510),rl=recover(last,gl,1230);
- const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=clamp(raw,gs,540);
+ const gradualTarget=(average,goal)=>average==null?goal:(average>goal?Math.max(goal,average-30):average);
+ const rf=gradualTarget(avg(first),gf),rl=gradualTarget(avg(last),gl);
+ const sv=sleep.filter(v=>v!=null),sa=avg(sleep),raw=sv.length===6?7*gs-sv.reduce((x,y)=>x+y,0):gs,rs=Math.max(gs,Math.min(540,raw));
  const bar=(v)=>'<div class="rec-track"><div class="rec-fill" style="width:'+v+'%"></div></div>';
- const card=(name,a,goal,target,isTime)=>{
-  if(a==null)return '<article class="rec-card"><strong>'+name+'</strong><p>Not enough recorded data. Aim for '+goal+'.</p></article>';
-  const delta=isTime?a-goal:goal-a,dev=isTime?Math.min(100,Math.round(Math.abs(delta)/120*100)):Math.max(0,Math.round(delta/goal*100)),progress=isTime?100-dev:Math.min(100,Math.round(a/goal*100));
-  const note=isTime?Math.abs(delta)+' minutes '+(delta>0?'later':'earlier')+' than goal':durationLabel(a)+' average against '+durationLabel(goal)+' goal';
-  return '<article class="rec-card"><strong>'+name+'</strong><div class="rec-values"><div><small>6-day average</small><b>'+(isTime?timeText(a):durationLabel(a))+'</b></div><div><small>Daily goal</small><b>'+goal+'</b></div></div><div class="rec-progress-label"><span>'+(isTime?'Deviation':'Goal achieved')+'</span><b>'+(isTime?dev+'%':progress+'%')+'</b></div>'+bar(isTime?dev:progress)+'<p><strong>Today:</strong> '+target+'</p><small class="muted">'+note+'</small></article>';
+ const card=(name,a,goalMinutes,goalLabel,target,isTime)=>{
+  if(a==null)return '<article class="rec-card"><strong>'+name+'</strong><p>Not enough recorded data. Aim for '+goalLabel+'.</p></article>';
+  const delta=isTime?a-goalMinutes:goalMinutes-a,dev=isTime?Math.min(100,Math.round(Math.abs(delta)/120*100)):Math.max(0,Math.round(delta/goalMinutes*100)),progress=isTime?100-dev:Math.min(100,Math.round(a/goalMinutes*100));
+  const note=isTime?Math.abs(delta)+' minutes '+(delta>0?'later':'earlier')+' than goal':durationLabel(a)+' average against '+durationLabel(goalMinutes)+' goal';
+  return '<article class="rec-card"><strong>'+name+'</strong><div class="rec-values"><div><small>6-day average</small><b>'+(isTime?timeText(a):durationLabel(a))+'</b></div><div><small>Daily goal</small><b>'+goalLabel+'</b></div></div><div class="rec-progress-label"><span>'+(isTime?'Deviation':'Goal achieved')+'</span><b>'+(isTime?dev+'%':progress+'%')+'</b></div>'+bar(isTime?dev:progress)+'<p><strong>Today:</strong> '+(isTime?timeText(target):durationLabel(target))+'</p><small class="muted">'+note+'</small></article>';
  };
  $('recommendations').innerHTML=[
- card('First meal',avg(first),timeText(gf),timeText(rf),true),
- card('Last meal',avg(last),timeText(gl),timeText(rl),true),
- card('Sleep duration',sa,durationLabel(gs),durationLabel(rs),false)
+ card('First meal',avg(first),gf,timeText(gf),rf,true),
+ card('Last meal',avg(last),gl,timeText(gl),rl,true),
+ card('Sleep duration',sa,gs,durationLabel(gs),rs,false)
  ].join('');
  if(raw>540&&sa!=null)$('recommendations').querySelectorAll('.rec-card')[2].insertAdjacentHTML('beforeend','<p class="muted">Recovery target capped at 9 hours. Build consistency over several nights; do not repay the entire deficit at once.</p>');
 }
