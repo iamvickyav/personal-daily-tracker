@@ -83,6 +83,8 @@ function sleepRecordForWakeDate(key){
  const wake=data.days[key]||{};
  if(wake.sleepWakeDate)return {time:wake.sleepWakeDate,nextDay:!wake.sleepPreviousDay};
  if(wake.sleep&&Object.prototype.hasOwnProperty.call(wake,'sleepPreviousDay'))return {time:wake.sleep,nextDay:!wake.sleepPreviousDay};
+ // Older app versions saved sleep on the selected wake-up date. Read that in place.
+ if(wake.sleep)return {time:wake.sleep,nextDay:!!wake.sleepNextDay};
  return null;
 }
 function sleepMinutesForWakeDate(key){
