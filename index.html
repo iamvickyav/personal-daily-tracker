@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.2</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.3</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -44,7 +44,7 @@
 <section id="insights" class="hidden">
  <div class="panel"><div class="row"><strong>Selected timeframe</strong><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p></div>
  <details class="panel collapsible"><summary><h2>Sleep Analytics</h2></summary><div class="section-body"><div class="section"><h2>Sleep duration</h2><div class="stats" id="sleepStats"></div></div><div class="section"><h2>Sleep & wake-up times</h2><div class="stats" id="sleepTimingStats"></div></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div></details>
- <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Average Last Intake and after-midnight counts use the nearest food entry before sleep. Best Last Intake is the earliest food entry in the 24-hour window before sleep; Worst Last Intake is the entry nearest to sleep. Drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
+ <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Average Last Intake and after-midnight counts use the nearest food entry before sleep. Best Last Intake is the nightly last food entry with the longest gap before sleep; Worst Last Intake is the nightly last food entry nearest to sleep. Drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
  <details class="panel collapsible"><summary><h2>Activities & child exposure</h2></summary><div class="section-body"><div class="stats" id="activityStats"></div><h2 style="margin-top:16px">Walking consistency</h2><div id="walkingChart" class="day-grid"></div><p class="footer-note">Green = walking done; grey = routine recorded without walking; light = no routine record.</p></div></details>
  <details class="panel collapsible"><summary><h2>Daily breakdown</h2></summary><div class="section-body"><div id="summary" class="table-scroll"></div></div></details>
 </section>
@@ -292,7 +292,7 @@ function insights(){
  const lastMealSessions=keys.map(wakeDate=>({wakeDate,intakes:intakesBeforeSleepForWakeDate(wakeDate)})).filter(session=>session.intakes.length);
  const lastIntakes=lastMealSessions.map(session=>session.intakes[session.intakes.length-1].minute);
  const bestLastSession=lastMealSessions.reduce((best,session)=>{
-  const candidate=session.intakes[0];
+  const candidate=session.intakes[session.intakes.length-1];
   return !best||candidate.gap>best.intake.gap?{intake:candidate}:best;
  },null);
  const worstLastSession=lastMealSessions.reduce((worst,session)=>{
