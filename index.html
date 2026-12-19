@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.1</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.5.2</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -44,7 +44,7 @@
 <section id="insights" class="hidden">
  <div class="panel"><div class="row"><strong>Selected timeframe</strong><select id="analyticsRange" style="width:auto;min-width:118px" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><p class="muted" id="analyticsPeriod"></p></div>
  <details class="panel collapsible"><summary><h2>Sleep Analytics</h2></summary><div class="section-body"><div class="section"><h2>Sleep duration</h2><div class="stats" id="sleepStats"></div></div><div class="section"><h2>Sleep & wake-up times</h2><div class="stats" id="sleepTimingStats"></div></div><h2 style="margin-top:16px">Sleep duration trend</h2><div id="sleepChart" class="line-chart"></div><p class="footer-note">Sleep duration is calculated for each wake-up date using the sleep record on the previous calendar date. The source records are never moved.</p></div></details>
- <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Last intake is the last food entry in the 24 hours before that date’s sleep session; drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
+ <details class="panel collapsible"><summary><h2>Food Analytics</h2></summary><div class="section-body"><div class="section"><h2>Food & drink</h2><div class="stats" id="foodStats"></div></div><div class="section"><h2>Meal timing</h2><div class="stats" id="mealTimingStats"></div><p class="footer-note">First intake uses the earliest recorded food or drink entry on each date. Average Last Intake and after-midnight counts use the nearest food entry before sleep. Best Last Intake is the earliest food entry in the 24-hour window before sleep; Worst Last Intake is the entry nearest to sleep. Drinks are excluded. “Last intake after 00 AM” counts times after midnight through 5:59 AM.</p></div></div></details>
  <details class="panel collapsible"><summary><h2>Activities & child exposure</h2></summary><div class="section-body"><div class="stats" id="activityStats"></div><h2 style="margin-top:16px">Walking consistency</h2><div id="walkingChart" class="day-grid"></div><p class="footer-note">Green = walking done; grey = routine recorded without walking; light = no routine record.</p></div></details>
  <details class="panel collapsible"><summary><h2>Daily breakdown</h2></summary><div class="section-body"><div id="summary" class="table-scroll"></div></div></details>
 </section>
@@ -148,21 +148,22 @@ function mealTimesForDate(k){
  const lastMeal=meals.filter(m=>['snack','dinner'].includes((m.type||'').toLowerCase())).map(m=>minutesOf(m.time)).sort((a,b)=>a-b);
  return {first:breakfast.length?breakfast[0]:null,last:lastMeal.length?lastMeal[lastMeal.length-1]:null};
 }
-function lastMealBeforeSleepForWakeDate(wakeDate){
+function intakesBeforeSleepForWakeDate(wakeDate){
  const sleep=sleepRecordForWakeDate(wakeDate),sleepMinute=minutesOf(sleep?.time);
- if(!sleep||sleepMinute==null)return null;
+ if(!sleep||sleepMinute==null)return [];
  const sleepDate=shiftDate(previousDateKey(wakeDate),sleep.nextDay?1:0);
  const sleepAt=Date.parse(sleepDate+'T00:00:00')/60000+sleepMinute;
- let latest=null;
- for(const meal of data.meals){
-  if((meal.type||'').toLowerCase()==='drink')continue;
+ return data.meals.filter(meal=>(meal.type||'').toLowerCase()!=='drink').map(meal=>{
   const minute=minutesOf(meal.time);
-  if(minute==null||!/^\d{4}-\d{2}-\d{2}$/.test(meal.date||''))continue;
-  const mealAt=Date.parse(meal.date+'T00:00:00')/60000+minute;
-  const age=sleepAt-mealAt;
-  if(age>0&&age<=1440&&(!latest||mealAt>latest.timestamp))latest={minute,date:meal.date,food:meal.food,type:meal.type,timestamp:mealAt};
- }
- return latest;
+  if(minute==null||!/^\d{4}-\d{2}-\d{2}$/.test(meal.date||''))return null;
+  const timestamp=Date.parse(meal.date+'T00:00:00')/60000+minute;
+  const gap=sleepAt-timestamp;
+  return gap>0&&gap<=1440?{minute,date:meal.date,food:meal.food,type:meal.type,timestamp,gap}:null;
+ }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
+}
+function lastMealBeforeSleepForWakeDate(wakeDate){
+ const intakes=intakesBeforeSleepForWakeDate(wakeDate);
+ return intakes.length?intakes[intakes.length-1]:null;
 }
 function clockDeltaFromGoal(actual,goal){return ((actual-goal+720+1440)%1440)-720;}
 function timeText(n){return fmt(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'))}
@@ -288,18 +289,27 @@ function insights(){
  $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—']]);
  const timedMeals=meals.map(m=>({...m,minute:minutesOf(m.time)})).filter(m=>m.minute!=null);
  const firstIntakes=keys.map(k=>timedMeals.filter(m=>m.date===k).map(m=>m.minute)).map(times=>times.length?Math.min(...times):null).filter(t=>t!=null);
- const lastMealSessions=keys.map(lastMealBeforeSleepForWakeDate).filter(Boolean);
- const lastIntakes=lastMealSessions.map(session=>session.minute);
+ const lastMealSessions=keys.map(wakeDate=>({wakeDate,intakes:intakesBeforeSleepForWakeDate(wakeDate)})).filter(session=>session.intakes.length);
+ const lastIntakes=lastMealSessions.map(session=>session.intakes[session.intakes.length-1].minute);
+ const bestLastSession=lastMealSessions.reduce((best,session)=>{
+  const candidate=session.intakes[0];
+  return !best||candidate.gap>best.intake.gap?{intake:candidate}:best;
+ },null);
+ const worstLastSession=lastMealSessions.reduce((worst,session)=>{
+  const candidate=session.intakes[session.intakes.length-1];
+  return !worst||candidate.gap<worst.intake.gap?{intake:candidate}:worst;
+ },null);
  const avgClock=values=>avgTime(values.map(n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')));
  const earliestTime=values=>values.length?Math.min(...values):null;
  const latestTime=values=>values.length?Math.max(...values):null;
+ const intakeGapLabel=intake=>intake?fmt(String(Math.floor(intake.minute/60)).padStart(2,'0')+':'+String(intake.minute%60).padStart(2,'0'))+' · '+durationLabel(intake.gap)+' before sleep':'—';
  $('mealTimingStats').innerHTML=cardGrid([
   ['Avg First Intake',avgClock(firstIntakes)],
   ['Best First Intake',earliestTime(firstIntakes)==null?'—':fmt(String(Math.floor(earliestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(firstIntakes)%60).padStart(2,'0'))],
   ['Worst First Intake',latestTime(firstIntakes)==null?'—':fmt(String(Math.floor(latestTime(firstIntakes)/60)).padStart(2,'0')+':'+String(latestTime(firstIntakes)%60).padStart(2,'0'))],
   ['Avg Last Intake',avgClock(lastIntakes)],
-  ['Best Last Intake',earliestTime(lastIntakes)==null?'—':fmt(String(Math.floor(earliestTime(lastIntakes)/60)).padStart(2,'0')+':'+String(earliestTime(lastIntakes)%60).padStart(2,'0'))],
-  ['Worst Last Intake',latestTime(lastIntakes)==null?'—':fmt(String(Math.floor(latestTime(lastIntakes)/60)).padStart(2,'0')+':'+String(latestTime(lastIntakes)%60).padStart(2,'0'))],
+  ['Best Last Intake',intakeGapLabel(bestLastSession?.intake)],
+  ['Worst Last Intake',intakeGapLabel(worstLastSession?.intake)],
   ['First intake after 10 AM',firstIntakes.filter(t=>t>10*60).length+' / '+keys.length],
   ['First intake after 11 AM',firstIntakes.filter(t=>t>11*60).length+' / '+keys.length],
   ['Last intake after 10 PM',lastIntakes.filter(t=>t>=22*60).length+' / '+keys.length],
