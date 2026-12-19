@@ -59,7 +59,7 @@ const shiftDate=(key,amount)=>{const d=new Date(key+'T12:00:00');d.setDate(d.get
 const nextDateKey=key=>shiftDate(key,1),previousDateKey=key=>shiftDate(key,-1);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{if(!t)return '—';const n=minutesOf(t);if(n==null)return '—';return new Date(2000,0,1,Math.floor(n/60),n%60).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
-function minutesOf(t){if(typeof t!=='string'||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(t))return null;const [h,m]=t.split(':').map(Number);return h*60+m}
+function minutesOf(t){if(typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return null;const [h,m]=t.split(':').map(Number);return h*60+m}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE_NAME))req.result.createObjectStore(STORE_NAME)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readState(){return new Promise((resolve,reject)=>{const req=db.transaction(STORE_NAME).objectStore(STORE_NAME).get('main');req.onsuccess=()=>resolve(req.result||{days:{},meals:[]});req.onerror=()=>reject(req.error)})}
 function writeState(value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(value,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Database write aborted'))})}
