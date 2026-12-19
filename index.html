@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.3.0</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.3.1</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -54,9 +54,9 @@
    </div>
    <div class="section">
     <h2>Average sleep and short nights</h2>
-    <p>Average sleep duration = total minutes across valid nights ÷ number of valid nights. The “below 7 hours” and “below 6 hours” metrics count valid nights strictly shorter than those thresholds.</p>
+    <p>Average sleep duration and average sleep start time use valid sleep/wake pairs only. “Sleep below 7 hours” and “Sleep below 5 hours” count valid nights strictly shorter than those thresholds; the denominator is the number of calendar days in the selected range. Missing or invalid nights are not counted in the numerator.</p>
     <p><strong>Example:</strong> 6h, 7h and 8h = 21h ÷ 3 = <strong>7h average</strong>. One night is below 7 hours; none are below 6 hours.</p>
-    <p>The shortest night is the minimum valid duration in the selected date range. Earliest and latest sleep start show the earliest and latest clock times among those same valid nights.</p>
+    <p>Shortest Sleep is the minimum valid duration in the selected date range. Best Sleep Start is the earliest clock time and Worst Sleep Start is the latest clock time among valid sleep sessions. Average Sleep Time uses a clock-time average that handles sessions around midnight.</p>
    </div>
    <div class="section">
     <h2>First meal and last meal before sleep</h2>
@@ -310,12 +310,13 @@ function insights(){
  const dateLabel=key=>new Date(key+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'});
  const timeWithDate=night=>night?fmt(night.sleepTime)+' · '+dateLabel(night.sleepDate):'—';
  $('sleepStats').innerHTML=cardGrid([
-  ['Average sleep duration',completedNights.length?averageDuration(completedNights.map(n=>n.duration))+' · '+completedNights.length+' nights':'—'],
-  ['Recorded nights below 7 hours',completedNights.filter(n=>n.duration<420).length+' / '+completedNights.length],
-  ['Recorded nights below 6 hours',completedNights.filter(n=>n.duration<360).length+' / '+completedNights.length],
-  ['Shortest calculated night',shortest?durationLabel(shortest.duration)+' · '+dateLabel(shortest.sleepDate):'—'],
-  ['Earliest sleep start',timeWithDate(earliest)],
-  ['Latest sleep start',timeWithDate(latest)]
+  ['Avg Sleep Duration',completedNights.length?averageDuration(completedNights.map(n=>n.duration)):'—'],
+  ['Avg Sleep Time',avgTime(completedNights.map(n=>n.sleepTime))],
+  ['Sleep below 7 hours',completedNights.filter(n=>n.duration<420).length+' / '+keys.length],
+  ['Sleep below 5 hours',completedNights.filter(n=>n.duration<300).length+' / '+keys.length],
+  ['Shortest Sleep',shortest?durationLabel(shortest.duration):'—'],
+  ['Best Sleep Start',earliest?fmt(earliest.sleepTime):'—'],
+  ['Worst Sleep Start',latest?fmt(latest.sleepTime):'—']
  ]);
  const healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
  $('foodStats').innerHTML=cardGrid([['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral],['Unhealthy share',meals.length?Math.round(unhealthy/meals.length*100)+'%':'—'],['Outside entries',outside],['Outside share',meals.length?Math.round(outside/meals.length*100)+'%':'—']]);
