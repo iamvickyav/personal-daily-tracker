@@ -147,7 +147,6 @@ async function saveRoutine(){
  const key=$('date').value,d=day(key);
  d.wake=$('wake').value;d.bath=$('bath').value;d.bed=$('bed').value;d.bedNextDay=$('bedNextDay').checked;
  d.sleep=$('sleep').value;d.sleepNextDay=$('sleepNextDay').checked;
- delete d.sleepPreviousDay;delete d.sleepWakeDate;delete d.sleepPreviousDay;
  await save();$('routineNotice').textContent='Routine saved for '+key+'. Sleep duration will use the next date’s wake-up.';render();
 }
 $('date').value=today();$('overviewDatePicker').value=today();$('mealTime').value=new Date().toTimeString().slice(0,5);
