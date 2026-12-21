@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.8.1</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.8.2</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -27,7 +27,7 @@
  </section>
  <section class="overview-section">
   <h2 class="overview-section-title">This Week</h2>
-  <div class="overview-grid"><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly"></div></div><div class="panel"><div class="row"><h2>Mobile Usage</h2><span class="muted">Screen time · Unlocks</span></div><div id="overviewMobileWeekly" class="weekly"></div></div></div>
+  <div class="overview-grid"><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly"></div></div><div class="panel"><h2>Mobile Usage</h2><div class="section"><h2>Screen Time</h2><div id="overviewMobileScreenWeekly" class="weekly"></div></div><div class="section"><h2>Unlock Count</h2><div id="overviewMobileUnlockWeekly" class="weekly"></div></div></div></div>
  </section>
  <section class="overview-section">
   <h2 class="overview-section-title">Week on Week</h2>
@@ -237,7 +237,8 @@ function renderOverview(){
  const mobileChartValues=weekKeys.map(k=>data.days[k]?.mobileUsage||{}).map(m=>({screen:Number.isFinite(m.screenTimeMinutes)?m.screenTimeMinutes:null,unlock:Number.isSafeInteger(m.unlockCount)&&m.unlockCount>=0?m.unlockCount:null}));
  const chartScale=(values)=>Math.max(1,...values.filter(v=>v!=null));
  const renderWeeklyBars=(container,values,labels,format)=>{const max=chartScale(values);$(container).innerHTML=values.map((v,i)=>'<div class="bar-wrap"><b>'+(v==null?'—':format(v))+'</b><div class="bar" style="height:'+Math.max(3,(v||0)/max*100)+'%"></div><span>'+labels[i]+'</span></div>').join('')};
- renderWeeklyBars('overviewMobileWeekly',mobileChartValues.map(m=>m.screen),week.map(x=>x.day),durationLabel);
+ renderWeeklyBars('overviewMobileScreenWeekly',mobileChartValues.map(m=>m.screen),week.map(x=>x.day),durationLabel);
+ renderWeeklyBars('overviewMobileUnlockWeekly',mobileChartValues.map(m=>m.unlock),week.map(x=>x.day),v=>String(v));
  const sixWeeks=[];const thisSunday=new Date(key+'T12:00:00');thisSunday.setDate(thisSunday.getDate()-thisSunday.getDay());
  for(let i=5;i>=0;i--){const begin=new Date(thisSunday);begin.setDate(begin.getDate()-7*i);const dates=Array.from({length:7},(_,j)=>dateKey(new Date(begin.getFullYear(),begin.getMonth(),begin.getDate()+j,12)));const sl=dates.map(sleepMinutesForWakeDate).filter(x=>x!=null),mu=dates.map(k=>data.days[k]?.mobileUsage||{}),sc=mu.map(x=>Number.isFinite(x.screenTimeMinutes)?x.screenTimeMinutes:null).filter(x=>x!=null),uc=mu.map(x=>Number.isSafeInteger(x.unlockCount)&&x.unlockCount>=0?x.unlockCount:null).filter(x=>x!=null);const avgWeek=arr=>arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):null;const date=new Date(dates[0]+'T12:00:00'),thursday=new Date(date);thursday.setDate(thursday.getDate()+4-(thursday.getDay()||7));const yearStart=new Date(thursday.getFullYear(),0,1),weekNo=Math.ceil((((thursday-yearStart)/86400000)+1)/7);sixWeeks.push({label:'W'+String(weekNo).padStart(2,'0'),sleep:avgWeek(sl),screen:avgWeek(sc),unlock:avgWeek(uc),sleepDays:sl.length,screenDays:sc.length,unlockDays:uc.length})}
  const weekStats=(field,formatter,countField)=>{const values=sixWeeks.map(x=>x[field]),labels=sixWeeks.map(x=>x.label),max=chartScale(values);return sixWeeks.map((x,i)=>'<div class="bar-wrap"><b>'+(x[field]==null?'—':formatter(x[field]))+'</b><div class="bar" style="height:'+Math.max(3,(x[field]||0)/max*100)+'%"></div><span>'+x.label+'</span><small>'+x[countField]+'/7d</small></div>').join('')};
