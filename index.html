@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.7.1</span></header>
+<header><div><h1>Personal Daily Tracker</h1><p class="muted">A little progress, every day.</p></div><span class="app-version">v2.8.0</span></header>
 <nav class="tabs" aria-label="Main navigation"><div class="brand">PERSONAL<br>DAILY TRACKER</div><button class="tab active" data-tab="overview"><span class="ico">⌂</span>Overview</button><button class="tab" data-tab="log"><span class="ico">▦</span>Daily log</button><button class="tab" data-tab="insights"><span class="ico">▥</span>Insights</button><button class="tab" data-tab="settings"><span class="ico">⚙</span>Settings</button></nav>
 <main class="wrap">
 <section id="overview">
@@ -26,8 +26,14 @@
   <div class="panel"><div class="row"><h2>Day at a glance</h2><span class="muted" id="overviewEntryCount"></span></div><div id="overviewTimeline" class="timeline"></div></div>
  </section>
  <section class="overview-section">
-  <h2 class="overview-section-title">Week</h2>
-  <div class="overview-grid"><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly"></div></div><div class="panel"><h2>Food balance</h2><div id="overviewFood" class="stats"></div></div></div>
+  <h2 class="overview-section-title">This Week</h2>
+  <div class="overview-grid"><div class="panel"><div class="row"><h2>Weekly rhythm</h2><span class="muted">Sleep duration</span></div><div id="overviewWeekly" class="weekly"></div></div><div class="panel"><h2>Mobile Usage · Weekly Average</h2><div id="overviewMobileWeekly" class="stats"></div></div></div>
+ </section>
+ <section class="overview-section">
+  <h2 class="overview-section-title">Week on Week</h2>
+  <div class="panel"><h2>Weekly Avg Sleep Time · Last 6 Weeks</h2><div id="wowSleep" class="stats"></div></div>
+  <div class="panel"><h2>Weekly Avg Screen Time · Last 6 Weeks</h2><div id="wowScreen" class="stats"></div></div>
+  <div class="panel"><h2>Weekly Avg Unlock Count · Last 6 Weeks</h2><div id="wowUnlock" class="stats"></div></div>
  </section>
 </section>
 <section id="log" class="hidden">
@@ -217,7 +223,7 @@ async function saveGoals(){
 function loadGoals(){const g=goals();$('goalFirstMeal').value=g.firstMeal;$('goalLastMeal').value=g.lastMeal;$('goalSleep').value=g.sleepMinutes/60;$('goalLastMealGap').value=Number(g.lastMealGapMinutes??60)/60}
 $('saveGoals').onclick=saveGoals;
 function renderOverview(){
- const key=today(),d=data.days[key]||{},meals=data.meals.filter(m=>m.date===key),healthy=meals.filter(m=>foodHealth(m)==='healthy').length,unhealthy=meals.filter(m=>foodHealth(m)==='unhealthy').length,neutral=meals.length-healthy-unhealthy;
+ const key=today(),d=data.days[key]||{},meals=data.meals.filter(m=>m.date===key);
  const date=new Date(key+'T12:00:00');
  $('overviewDate').textContent=date.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})+' at a glance';
  const h=new Date().getHours();$('greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
@@ -225,7 +231,16 @@ function renderOverview(){
  renderRecommendations();
  const week=[];const start=new Date(key+'T12:00:00');start.setDate(start.getDate()-start.getDay());for(let i=0;i<7;i++){const k=dateKey(new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12));week.push({day:new Date(k+'T12:00:00').toLocaleDateString([],{weekday:'short'}),value:sleepMinutesForWakeDate(k)})}
  const max=Math.max(480,...week.map(x=>x.value||0));$('overviewWeekly').innerHTML=week.map(x=>'<div class="bar-wrap"><b>'+(x.value==null?'—':(x.value/60).toFixed(1)+'h')+'</b><div class="bar" style="height:'+Math.max(3,(x.value||0)/max*100)+'%"></div><span>'+x.day+'</span></div>').join('');
- $('overviewFood').innerHTML=[['Total entries',meals.length],['Healthy',healthy],['Unhealthy',unhealthy],['Neutral',neutral]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ const weekKeys=week.map((_,i)=>dateKey(new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12)));
+ const mobile=weekKeys.map(k=>data.days[k]?.mobileUsage||{}),screens=mobile.map(x=>Number.isFinite(x.screenTimeMinutes)?x.screenTimeMinutes:null).filter(x=>x!=null),unlocks=mobile.map(x=>Number.isSafeInteger(x.unlockCount)&&x.unlockCount>=0?x.unlockCount:null).filter(x=>x!=null);
+ const avg=arr=>arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):null;
+ $('overviewMobileWeekly').innerHTML=[['Avg Screen Time',screens.length?durationLabel(avg(screens)):'—'],['Avg Unlock Count',unlocks.length?String(avg(unlocks)):'—']].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ const sixWeeks=[];const thisSunday=new Date(key+'T12:00:00');thisSunday.setDate(thisSunday.getDate()-thisSunday.getDay());
+ for(let i=5;i>=0;i--){const begin=new Date(thisSunday);begin.setDate(begin.getDate()-7*i);const dates=Array.from({length:7},(_,j)=>dateKey(new Date(begin.getFullYear(),begin.getMonth(),begin.getDate()+j,12)));const sl=dates.map(sleepMinutesForWakeDate).filter(x=>x!=null),mu=dates.map(k=>data.days[k]?.mobileUsage||{}),sc=mu.map(x=>Number.isFinite(x.screenTimeMinutes)?x.screenTimeMinutes:null).filter(x=>x!=null),uc=mu.map(x=>Number.isSafeInteger(x.unlockCount)&&x.unlockCount>=0?x.unlockCount:null).filter(x=>x!=null);sixWeeks.push({label:dates[0].slice(5)+'–'+dates[6].slice(5),sleep:avg(sl),screen:avg(sc),unlock:avg(uc),sleepDays:sl.length,screenDays:sc.length,unlockDays:uc.length})}
+ const weekStats=(field,formatter,countField)=>sixWeeks.map(x=>'<div class="stat"><span>'+x.label+'</span><b>'+(x[field]==null?'—':formatter(x[field]))+'</b><span>'+x[countField]+'/7 days</span></div>').join('');
+ $('wowSleep').innerHTML=weekStats('sleep',durationLabel,'sleepDays');
+ $('wowScreen').innerHTML=weekStats('screen',durationLabel,'screenDays');
+ $('wowUnlock').innerHTML=weekStats('unlock',v=>String(v),'unlockDays');
 }
 function render(){renderQuickFoods();renderDayView();renderOverview()}
 function loadDay(){
